@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-22",
+ "generated": "2026-11-30",
  "sources": [
   {
    "name": "Wikidata",
@@ -46,7 +46,14 @@
     },
     "term": "(지정한 번호)"
    },
-   "others": []
+   "others": [],
+   "cliopatria": {
+    "names": [
+     "Sumerian City-States"
+    ],
+    "from": -3400,
+    "to": -1761
+   }
   },
   {
    "id": "world-egypt",
@@ -304,7 +311,8 @@
    "others": [],
    "cliopatria": {
     "names": [
-     "Neo-Assyrian Empire"
+     "Neo-Assyrian Empire",
+     "Assyrian Egypt"
     ],
     "from": -900,
     "to": -601
@@ -515,13 +523,20 @@
      "precision": 9
     },
     "end": {
-     "prop": "P582",
+     "prop": "P576",
      "year": -27,
-     "precision": 9
+     "precision": 11
     },
     "term": "(지정한 번호)"
    },
-   "others": []
+   "others": [],
+   "cliopatria": {
+    "names": [
+     "Roman Republic"
+    ],
+    "from": -500,
+    "to": -32
+   }
   },
   {
    "id": "world-roman-empire",
@@ -552,7 +567,14 @@
     },
     "term": "(지정한 번호)"
    },
-   "others": []
+   "others": [],
+   "cliopatria": {
+    "names": [
+     "Roman Empire"
+    ],
+    "from": -31,
+    "to": 394
+   }
   },
   {
    "id": "world-parthia",
@@ -639,13 +661,20 @@
      "precision": 9
     },
     "end": {
-     "prop": "P582",
+     "prop": "P576",
      "year": 651,
      "precision": 9
     },
     "term": "(지정한 번호)"
    },
-   "others": []
+   "others": [],
+   "cliopatria": {
+    "names": [
+     "Sasanian Empire"
+    ],
+    "from": 215,
+    "to": 643
+   }
   },
   {
    "id": "world-gupta",
@@ -718,11 +747,11 @@
    "others": [],
    "cliopatria": {
     "names": [
-     "Roman Empire",
-     "Eastern Roman Empire"
+     "Eastern Roman Empire",
+     "Byzantine Empire"
     ],
-    "from": -31,
-    "to": 632
+    "from": 395,
+    "to": 1452
    }
   },
   {
@@ -763,7 +792,7 @@
      "Kingdom of the Franks"
     ],
     "from": 462,
-    "to": 989
+    "to": 849
    }
   },
   {
@@ -860,7 +889,6 @@
    "cliopatria": {
     "names": [
      "Abbasid Caliphate",
-     "Buyid Dynasty",
      "Abbasid Caliphate/Buyid Dynasty"
     ],
     "from": 750,
@@ -1380,7 +1408,6 @@
    "others": [],
    "cliopatria": {
     "names": [
-     "First French colonial empire",
      "(First French Empire)",
      "First French Empire"
     ],
@@ -1710,11 +1737,10 @@
    "others": [],
    "cliopatria": {
     "names": [
-     "Gojoseon",
-     "Joseon"
+     "Gojoseon"
     ],
     "from": -197,
-    "to": 1897
+    "to": -92
    }
   },
   {
@@ -1977,7 +2003,14 @@
      "end": null,
      "term": "동예"
     }
-   ]
+   ],
+   "cliopatria": {
+    "names": [
+     "Dongye"
+    ],
+    "from": -91,
+    "to": 391
+   }
   },
   {
    "id": "korea-samhan",
@@ -2085,7 +2118,14 @@
      "end": null,
      "term": "마한"
     }
-   ]
+   ],
+   "cliopatria": {
+    "names": [
+     "Mahan confederacy"
+    ],
+    "from": -91,
+    "to": 346
+   }
   },
   {
    "id": "korea-jinhan",
@@ -2215,10 +2255,10 @@
    ],
    "cliopatria": {
     "names": [
-     "Byeonhan"
+     "Byeonhan confederacy"
     ],
     "from": -91,
-    "to": 566
+    "to": 42
    }
   },
   {
@@ -2396,7 +2436,14 @@
     },
     "term": "(지정한 번호)"
    },
-   "others": []
+   "others": [],
+   "cliopatria": {
+    "names": [
+     "Kaya confederacy"
+    ],
+    "from": 43,
+    "to": 566
+   }
   },
   {
    "id": "korea-tamna",
@@ -2698,7 +2745,14 @@
     },
     "term": "(지정한 번호)"
    },
-   "others": []
+   "others": [],
+   "cliopatria": {
+    "names": [
+     "Joseon"
+    ],
+    "from": 1395,
+    "to": 1897
+   }
   },
   {
    "id": "korea-hunminjeongeum",
@@ -3146,7 +3200,14 @@
     "end": null,
     "term": "(지정한 번호)"
    },
-   "others": []
+   "others": [],
+   "cliopatria": {
+    "names": [
+     "Republic of Korea"
+    ],
+    "from": 1948,
+    "to": 2024
+   }
   },
   {
    "id": "korea-first-republic",
@@ -3211,8 +3272,7 @@
    "others": [],
    "cliopatria": {
     "names": [
-     "Democratic People's Republic of Korea",
-     "Republic of Korea"
+     "Democratic People's Republic of Korea"
     ],
     "from": 1948,
     "to": 2024
@@ -3556,7 +3616,14 @@
     },
     "term": "(지정한 번호)"
    },
-   "others": []
+   "others": [],
+   "cliopatria": {
+    "names": [
+     "Xia Dynasty"
+    ],
+    "from": -2100,
+    "to": -1501
+   }
   },
   {
    "id": "china-shang",
@@ -3741,8 +3808,7 @@
    "others": [],
    "cliopatria": {
     "names": [
-     "Qin Dynasty",
-     "Zhai"
+     "Qin Dynasty"
     ],
     "from": -218,
     "to": -204
@@ -4040,7 +4106,7 @@
      "중국 왕조"
     ],
     "start": {
-     "prop": "P580",
+     "prop": "P571",
      "year": 618,
      "precision": 9
     },
@@ -4206,10 +4272,9 @@
    "others": [],
    "cliopatria": {
     "names": [
-     "Xia",
      "Western Xia"
     ],
-    "from": 410,
+    "from": 990,
     "to": 1226
    }
   },
@@ -4318,12 +4383,10 @@
    "others": [],
    "cliopatria": {
     "names": [
-     "Great Yuan",
-     "Yuan Dynasty",
-     "Great Mongol State"
+     "Yuan Dynasty"
     ],
-    "from": -110,
-    "to": 1925
+    "from": 1294,
+    "to": 1374
    }
   },
   {
@@ -4561,7 +4624,14 @@
     },
     "term": "(지정한 번호)"
    },
-   "others": []
+   "others": [],
+   "cliopatria": {
+    "names": [
+     "Republic of China"
+    ],
+    "from": 1912,
+    "to": 1949
+   }
   },
   {
    "id": "china-second-sino-japanese",
@@ -4654,10 +4724,9 @@
    "others": [],
    "cliopatria": {
     "names": [
-     "Republic of China",
      "People's Republic of China"
     ],
-    "from": 1912,
+    "from": 1950,
     "to": 2024
    }
   },
@@ -5592,7 +5661,7 @@
      "Warring States Japan"
     ],
     "from": 1468,
-    "to": 1601
+    "to": 1571
    }
   },
   {
@@ -5624,7 +5693,14 @@
     },
     "term": "(지정한 번호)"
    },
-   "others": []
+   "others": [],
+   "cliopatria": {
+    "names": [
+     "Warring States Japan"
+    ],
+    "from": 1572,
+    "to": 1601
+   }
   },
   {
    "id": "japan-edo",
@@ -6709,7 +6785,7 @@
      "배터리"
     ],
     "start": {
-     "prop": "P571",
+     "prop": "P575",
      "year": 1800,
      "precision": 9
     },
@@ -7010,7 +7086,7 @@
      "과학 이론"
     ],
     "start": {
-     "prop": "P575",
+     "prop": "P571",
      "year": 1905,
      "precision": 9
     },
@@ -9029,7 +9105,7 @@
      "precision": 8
     },
     "end": {
-     "prop": "P576",
+     "prop": "P582",
      "year": 1500,
      "precision": 9
     },
@@ -10224,7 +10300,7 @@
     "en": "Upanishads",
     "desc": null,
     "types": [
-     "문학 작품"
+     "group of literary works"
     ],
     "start": null,
     "end": null,
@@ -10509,9 +10585,9 @@
      "공의회"
     ],
     "start": {
-     "prop": "P580",
+     "prop": "P585",
      "year": 325,
-     "precision": 10
+     "precision": 9
     },
     "end": {
      "prop": "P582",
@@ -13981,7 +14057,8 @@
     "en": "spinning jenny",
     "desc": null,
     "types": [
-     "Q112091425"
+     "발명",
+     "spinning machine"
     ],
     "start": {
      "prop": "P575",
@@ -14007,9 +14084,7 @@
     "ko": "와트 증기기관",
     "en": "Watt steam engine",
     "desc": null,
-    "types": [
-     "증기기관"
-    ],
+    "types": [],
     "start": {
      "prop": "P571",
      "year": 1776,
@@ -14092,7 +14167,9 @@
     "ko": "전신",
     "en": "electrical telegraph",
     "desc": null,
-    "types": [],
+    "types": [
+     "telegraph"
+    ],
     "start": {
      "prop": "P575",
      "year": 1816,
@@ -14302,7 +14379,7 @@
    "linked": "Q169399",
    "start_year": 1946,
    "end_year": 1946,
-   "verdict": "날짜 없음",
+   "verdict": "일치",
    "best": {
     "qid": "Q169399",
     "ko": "에니악",
@@ -14313,7 +14390,11 @@
      "진공관 컴퓨터",
      "one-of-a-kind computer"
     ],
-    "start": null,
+    "start": {
+     "prop": "P571",
+     "year": 1945,
+     "precision": 9
+    },
     "end": null,
     "term": "(지정한 번호)"
    },
@@ -15115,9 +15196,9 @@
      "oil crisis"
     ],
     "start": {
-     "prop": "P585",
+     "prop": "P580",
      "year": 1973,
-     "precision": 9
+     "precision": 11
     },
     "end": {
      "prop": "P582",
@@ -15354,6 +15435,735 @@
    "linked": null,
    "start_year": 1796,
    "end_year": 1796,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "coffee-yemen",
+   "dataset": "coffee",
+   "title": "예멘에서 커피 재배 시작",
+   "kind": null,
+   "linked": null,
+   "start_year": 1400,
+   "end_year": 1500,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "coffee-istanbul",
+   "dataset": "coffee",
+   "title": "이스탄불의 커피하우스",
+   "kind": null,
+   "linked": null,
+   "start_year": 1554,
+   "end_year": 1554,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": [
+    {
+     "qid": "Q492899",
+     "ko": "커피하우스",
+     "en": "Coffee House",
+     "desc": null,
+     "types": [
+      "텔레비전 시리즈"
+     ],
+     "start": {
+      "prop": "P580",
+      "year": 2010,
+      "precision": 11
+     },
+     "end": {
+      "prop": "P582",
+      "year": 2010,
+      "precision": 11
+     },
+     "term": "커피하우스"
+    },
+    {
+     "qid": "Q5140971",
+     "ko": "커피하우스 (동음이의)",
+     "en": "Coffeehouse",
+     "desc": "위키미디어 동음이의어 문서",
+     "types": [
+      "위키미디어 동음이의어 문서"
+     ],
+     "start": null,
+     "end": null,
+     "term": "커피하우스"
+    }
+   ]
+  },
+  {
+   "id": "coffee-europe",
+   "dataset": "coffee",
+   "title": "유럽에 커피 전해짐",
+   "kind": null,
+   "linked": null,
+   "start_year": 1651,
+   "end_year": 1651,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "coffee-java",
+   "dataset": "coffee",
+   "title": "네덜란드, 자바에 커피 농장",
+   "kind": null,
+   "linked": null,
+   "start_year": 1696,
+   "end_year": 1696,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "coffee-brazil",
+   "dataset": "coffee",
+   "title": "브라질에 커피 들어옴",
+   "kind": null,
+   "linked": null,
+   "start_year": 1727,
+   "end_year": 1727,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "coffee-espresso",
+   "dataset": "coffee",
+   "title": "에스프레소 기계 특허",
+   "kind": null,
+   "linked": null,
+   "start_year": 1884,
+   "end_year": 1884,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "coffee-gojong",
+   "dataset": "coffee",
+   "title": "고종, 러시아 공사관에서 커피",
+   "kind": null,
+   "linked": null,
+   "start_year": 1896,
+   "end_year": 1896,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "coffee-sontag",
+   "dataset": "coffee",
+   "title": "손탁호텔, 서울 첫 호텔식 다방",
+   "kind": null,
+   "linked": null,
+   "start_year": 1902,
+   "end_year": 1902,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "coffee-melitta",
+   "dataset": "coffee",
+   "title": "멜리타 벤츠의 종이 필터",
+   "kind": null,
+   "linked": null,
+   "start_year": 1908,
+   "end_year": 1908,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "coffee-kakadu",
+   "dataset": "coffee",
+   "title": "카카듀, 한국인이 연 첫 다방",
+   "kind": null,
+   "linked": null,
+   "start_year": 1927,
+   "end_year": 1927,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "coffee-instant",
+   "dataset": "coffee",
+   "title": "인스턴트 커피, 전쟁으로 대량 생산",
+   "kind": null,
+   "linked": null,
+   "start_year": 1944,
+   "end_year": 1944,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "coffee-usarmy",
+   "dataset": "coffee",
+   "title": "미군 부대를 타고 커피 퍼짐",
+   "kind": null,
+   "linked": null,
+   "start_year": 1945,
+   "end_year": 1945,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "coffee-dongsuh",
+   "dataset": "coffee",
+   "title": "동서식품, 국산 첫 인스턴트 커피",
+   "kind": null,
+   "linked": null,
+   "start_year": 1970,
+   "end_year": 1970,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "coffee-starbucks",
+   "dataset": "coffee",
+   "title": "스타벅스 시애틀 개점",
+   "kind": null,
+   "linked": null,
+   "start_year": 1971,
+   "end_year": 1971,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "coffee-mix",
+   "dataset": "coffee",
+   "title": "동서식품 커피믹스, 세계 최초",
+   "kind": null,
+   "linked": null,
+   "start_year": 1976,
+   "end_year": 1976,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "coffee-starbucks-korea",
+   "dataset": "coffee",
+   "title": "스타벅스 코리아 1호점(이대)",
+   "kind": null,
+   "linked": null,
+   "start_year": 1999,
+   "end_year": 1999,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": [
+    {
+     "qid": "Q41114",
+     "ko": "이화여자대학교",
+     "en": "Ewha Womans University",
+     "desc": "대한민국 서울특별시의 사립 여자대학",
+     "types": [
+      "사립 대학",
+      "여자대학"
+     ],
+     "start": {
+      "prop": "P571",
+      "year": 1886,
+      "precision": 9
+     },
+     "end": null,
+     "term": "이대"
+    },
+    {
+     "qid": "Q378036",
+     "ko": "리다자오",
+     "en": "Li Dazhao",
+     "desc": "중국의 공산주의 혁명가 (1889–1927)",
+     "types": [
+      "사람"
+     ],
+     "start": {
+      "prop": "P569",
+      "year": 1889,
+      "precision": 11
+     },
+     "end": {
+      "prop": "P570",
+      "year": 1927,
+      "precision": 11
+     },
+     "term": "이대"
+    },
+    {
+     "qid": "Q624166",
+     "ko": "이시연",
+     "en": "Lee Si-yeon",
+     "desc": "대한민국의 트랜스젠더 배우, 방송인",
+     "types": [
+      "사람"
+     ],
+     "start": {
+      "prop": "P569",
+      "year": 1980,
+      "precision": 11
+     },
+     "end": null,
+     "term": "이대"
+    },
+    {
+     "qid": "Q487065",
+     "ko": "이대훈",
+     "en": "Lee Dae-hoon",
+     "desc": "대한민국의 태권도 선수",
+     "types": [
+      "사람"
+     ],
+     "start": {
+      "prop": "P569",
+      "year": 1992,
+      "precision": 11
+     },
+     "end": null,
+     "term": "이대"
+    }
+   ]
+  },
+  {
+   "id": "hamburger-origin",
+   "dataset": "hamburger",
+   "title": "햄버거 원조 논쟁",
+   "kind": null,
+   "linked": null,
+   "start_year": 1885,
+   "end_year": 1904,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "hamburger-stlouis",
+   "dataset": "hamburger",
+   "title": "세인트루이스 만국박람회의 햄버거",
+   "kind": null,
+   "linked": null,
+   "start_year": 1904,
+   "end_year": 1904,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "hamburger-whitecastle",
+   "dataset": "hamburger",
+   "title": "화이트캐슬 창업",
+   "kind": null,
+   "linked": null,
+   "start_year": 1921,
+   "end_year": 1921,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": [
+    {
+     "qid": "Q16167230",
+     "ko": "창업진흥원",
+     "en": "Korea Institute of Start-up and Entrepreneurship Development",
+     "desc": "「중소기업창업 지원법」 제51조의 규정에 의하여 기업가정신을 함양하고 중소·벤&cr;처기업의 창업을 촉진하며 예비창업자와 창업기업의 경쟁력 강화를 지원함으로써&cr;우리나라 기술·서비스혁신 및 일자리 창출을 통한 국가경쟁력 강화에 이바지함을&cr;그 주된 목적으로 한다.",
+     "types": [
+      "위탁집행형 준정부기관",
+      "기타공공기관"
+     ],
+     "start": {
+      "prop": "P571",
+      "year": 2019,
+      "precision": 11
+     },
+     "end": null,
+     "term": "창업"
+    },
+    {
+     "qid": "Q20652092",
+     "ko": "창업스타",
+     "en": "Founding Star",
+     "desc": null,
+     "types": [
+      "텔레비전 프로그램"
+     ],
+     "start": {
+      "prop": "P580",
+      "year": 2015,
+      "precision": 11
+     },
+     "end": null,
+     "term": "창업"
+    },
+    {
+     "qid": "Q141613665",
+     "ko": "창업하고 싶지만 나는 겁쟁이다",
+     "en": "I Want to Start a Business but I'm a Coward",
+     "desc": null,
+     "types": [
+      "문학 작품"
+     ],
+     "start": {
+      "prop": "P577",
+      "year": 2026,
+      "precision": 11
+     },
+     "end": null,
+     "term": "창업"
+    },
+    {
+     "qid": "Q141613663",
+     "ko": "창업하고 싶지만 정작 시작하지 못한다",
+     "en": "I Want to Start a Business but I Never Actually Start",
+     "desc": null,
+     "types": [
+      "문학 작품"
+     ],
+     "start": {
+      "prop": "P577",
+      "year": 2026,
+      "precision": 11
+     },
+     "end": null,
+     "term": "창업"
+    }
+   ]
+  },
+  {
+   "id": "hamburger-bigboy",
+   "dataset": "hamburger",
+   "title": "밥스 빅보이 개점",
+   "kind": null,
+   "linked": null,
+   "start_year": 1936,
+   "end_year": 1936,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "hamburger-mcdonalds",
+   "dataset": "hamburger",
+   "title": "맥도날드 형제, 샌버너디노 개업",
+   "kind": null,
+   "linked": null,
+   "start_year": 1940,
+   "end_year": 1940,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "hamburger-burgerking",
+   "dataset": "hamburger",
+   "title": "버거킹 창업",
+   "kind": null,
+   "linked": null,
+   "start_year": 1954,
+   "end_year": 1954,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": [
+    {
+     "qid": "Q16167230",
+     "ko": "창업진흥원",
+     "en": "Korea Institute of Start-up and Entrepreneurship Development",
+     "desc": "「중소기업창업 지원법」 제51조의 규정에 의하여 기업가정신을 함양하고 중소·벤&cr;처기업의 창업을 촉진하며 예비창업자와 창업기업의 경쟁력 강화를 지원함으로써&cr;우리나라 기술·서비스혁신 및 일자리 창출을 통한 국가경쟁력 강화에 이바지함을&cr;그 주된 목적으로 한다.",
+     "types": [
+      "위탁집행형 준정부기관",
+      "기타공공기관"
+     ],
+     "start": {
+      "prop": "P571",
+      "year": 2019,
+      "precision": 11
+     },
+     "end": null,
+     "term": "창업"
+    },
+    {
+     "qid": "Q20652092",
+     "ko": "창업스타",
+     "en": "Founding Star",
+     "desc": null,
+     "types": [
+      "텔레비전 프로그램"
+     ],
+     "start": {
+      "prop": "P580",
+      "year": 2015,
+      "precision": 11
+     },
+     "end": null,
+     "term": "창업"
+    },
+    {
+     "qid": "Q141613665",
+     "ko": "창업하고 싶지만 나는 겁쟁이다",
+     "en": "I Want to Start a Business but I'm a Coward",
+     "desc": null,
+     "types": [
+      "문학 작품"
+     ],
+     "start": {
+      "prop": "P577",
+      "year": 2026,
+      "precision": 11
+     },
+     "end": null,
+     "term": "창업"
+    },
+    {
+     "qid": "Q141613663",
+     "ko": "창업하고 싶지만 정작 시작하지 못한다",
+     "en": "I Want to Start a Business but I Never Actually Start",
+     "desc": null,
+     "types": [
+      "문학 작품"
+     ],
+     "start": {
+      "prop": "P577",
+      "year": 2026,
+      "precision": 11
+     },
+     "end": null,
+     "term": "창업"
+    }
+   ]
+  },
+  {
+   "id": "hamburger-kroc",
+   "dataset": "hamburger",
+   "title": "레이 크록의 맥도날드 1호 가맹점",
+   "kind": null,
+   "linked": null,
+   "start_year": 1955,
+   "end_year": 1955,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "hamburger-bigmac",
+   "dataset": "hamburger",
+   "title": "빅맥 등장",
+   "kind": null,
+   "linked": null,
+   "start_year": 1967,
+   "end_year": 1967,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": [
+    {
+     "qid": "Q95074",
+     "ko": "허구의 캐릭터",
+     "en": "character",
+     "desc": "작품에 등장하는 가공의 캐릭터",
+     "types": [],
+     "start": null,
+     "end": null,
+     "term": "등장"
+    },
+    {
+     "qid": "Q1326965",
+     "ko": "등장방형도법",
+     "en": "equidistant cylindrical projection",
+     "desc": null,
+     "types": [],
+     "start": null,
+     "end": null,
+     "term": "등장"
+    },
+    {
+     "qid": "Q5645908",
+     "ko": "등장인물 정보",
+     "en": "Template:Infobox Simpsons character",
+     "desc": "위키미디어 틀",
+     "types": [
+      "위키미디어 정보 틀"
+     ],
+     "start": null,
+     "end": null,
+     "term": "등장"
+    },
+    {
+     "qid": "Q543183",
+     "ko": "등장성 운동",
+     "en": "isotonic contraction",
+     "desc": null,
+     "types": [
+      "muscle contraction type"
+     ],
+     "start": null,
+     "end": null,
+     "term": "등장"
+    }
+   ]
+  },
+  {
+   "id": "hamburger-wendys",
+   "dataset": "hamburger",
+   "title": "웬디스 창업",
+   "kind": null,
+   "linked": null,
+   "start_year": 1969,
+   "end_year": 1969,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": [
+    {
+     "qid": "Q16167230",
+     "ko": "창업진흥원",
+     "en": "Korea Institute of Start-up and Entrepreneurship Development",
+     "desc": "「중소기업창업 지원법」 제51조의 규정에 의하여 기업가정신을 함양하고 중소·벤&cr;처기업의 창업을 촉진하며 예비창업자와 창업기업의 경쟁력 강화를 지원함으로써&cr;우리나라 기술·서비스혁신 및 일자리 창출을 통한 국가경쟁력 강화에 이바지함을&cr;그 주된 목적으로 한다.",
+     "types": [
+      "위탁집행형 준정부기관",
+      "기타공공기관"
+     ],
+     "start": {
+      "prop": "P571",
+      "year": 2019,
+      "precision": 11
+     },
+     "end": null,
+     "term": "창업"
+    },
+    {
+     "qid": "Q20652092",
+     "ko": "창업스타",
+     "en": "Founding Star",
+     "desc": null,
+     "types": [
+      "텔레비전 프로그램"
+     ],
+     "start": {
+      "prop": "P580",
+      "year": 2015,
+      "precision": 11
+     },
+     "end": null,
+     "term": "창업"
+    },
+    {
+     "qid": "Q141613665",
+     "ko": "창업하고 싶지만 나는 겁쟁이다",
+     "en": "I Want to Start a Business but I'm a Coward",
+     "desc": null,
+     "types": [
+      "문학 작품"
+     ],
+     "start": {
+      "prop": "P577",
+      "year": 2026,
+      "precision": 11
+     },
+     "end": null,
+     "term": "창업"
+    },
+    {
+     "qid": "Q141613663",
+     "ko": "창업하고 싶지만 정작 시작하지 못한다",
+     "en": "I Want to Start a Business but I Never Actually Start",
+     "desc": null,
+     "types": [
+      "문학 작품"
+     ],
+     "start": {
+      "prop": "P577",
+      "year": 2026,
+      "precision": 11
+     },
+     "end": null,
+     "term": "창업"
+    }
+   ]
+  },
+  {
+   "id": "hamburger-lotteria",
+   "dataset": "hamburger",
+   "title": "롯데리아 소공점, 한국 첫 햄버거 체인",
+   "kind": null,
+   "linked": null,
+   "start_year": 1979,
+   "end_year": 1979,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "hamburger-burgerking-korea",
+   "dataset": "hamburger",
+   "title": "버거킹 한국 진출",
+   "kind": null,
+   "linked": null,
+   "start_year": 1984,
+   "end_year": 1984,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "hamburger-mcdonalds-korea",
+   "dataset": "hamburger",
+   "title": "맥도날드 압구정 1호점",
+   "kind": null,
+   "linked": null,
+   "start_year": 1988,
+   "end_year": 1988,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "hamburger-bulgogi",
+   "dataset": "hamburger",
+   "title": "롯데리아 불고기버거",
+   "kind": null,
+   "linked": null,
+   "start_year": 1992,
+   "end_year": 1992,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": [
+    {
+     "qid": "Q141332469",
+     "ko": "불고기버거",
+     "en": null,
+     "desc": null,
+     "types": [],
+     "start": null,
+     "end": null,
+     "term": "불고기버거"
+    }
+   ]
+  },
+  {
+   "id": "hamburger-drivethru",
+   "dataset": "hamburger",
+   "title": "한국에 드라이브스루 등장",
+   "kind": null,
+   "linked": null,
+   "start_year": 1992,
+   "end_year": 1992,
+   "verdict": "못 찾음",
+   "best": null,
+   "others": []
+  },
+  {
+   "id": "hamburger-shakeshack",
+   "dataset": "hamburger",
+   "title": "쉐이크쉑 강남 1호점",
+   "kind": null,
+   "linked": null,
+   "start_year": 2016,
+   "end_year": 2016,
    "verdict": "못 찾음",
    "best": null,
    "others": []
