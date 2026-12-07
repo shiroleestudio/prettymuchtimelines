@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30",
+ "generated": "2026-12-07",
  "sources": [
   {
    "name": "Wikidata",
@@ -622,7 +622,7 @@
    "linked": "Q36288",
    "start_year": -130,
    "end_year": 1450,
-   "verdict": "날짜 없음",
+   "verdict": "부분 일치",
    "best": {
     "qid": "Q36288",
     "ko": "비단길",
@@ -632,8 +632,16 @@
      "무역로",
      "historic road"
     ],
-    "start": null,
-    "end": null,
+    "start": {
+     "prop": "P580",
+     "year": -131,
+     "precision": 8
+    },
+    "end": {
+     "prop": "P582",
+     "year": 1453,
+     "precision": 9
+    },
     "term": "(지정한 번호)"
    },
    "others": []
@@ -3911,7 +3919,7 @@
      "precision": 9
     },
     "end": {
-     "prop": "P576",
+     "prop": "P582",
      "year": 220,
      "precision": 9
     },
@@ -4111,7 +4119,7 @@
      "precision": 9
     },
     "end": {
-     "prop": "P576",
+     "prop": "P582",
      "year": 907,
      "precision": 9
     },
@@ -5181,7 +5189,7 @@
      "en": "periodization",
      "desc": null,
      "types": [
-      "field of study"
+      "전문 분야"
      ],
      "start": null,
      "end": null,
@@ -8548,7 +8556,7 @@
       "group of awards"
      ],
      "start": {
-      "prop": "P571",
+      "prop": "P580",
       "year": 1994,
       "precision": 9
      },
@@ -8915,7 +8923,7 @@
      "desc": "건물이나 다른 구조물을 계획하고 설계하고 건설하는 과정과",
      "types": [
       "경제 분과",
-      "field of study",
+      "전문 분야",
       "학문 분야",
       "학문"
      ],
@@ -9105,7 +9113,7 @@
      "precision": 8
     },
     "end": {
-     "prop": "P582",
+     "prop": "P576",
      "year": 1500,
      "precision": 9
     },
@@ -10496,7 +10504,7 @@
    "verdict": "부분 일치",
    "best": {
     "qid": "Q9200",
-    "ko": "파울로스",
+    "ko": "사도 바울로",
     "en": "Paul the Apostle",
     "desc": "초기 기독교의 사도",
     "types": [
@@ -10585,9 +10593,9 @@
      "공의회"
     ],
     "start": {
-     "prop": "P585",
+     "prop": "P580",
      "year": 325,
-     "precision": 9
+     "precision": 10
     },
     "end": {
      "prop": "P582",
@@ -11521,15 +11529,25 @@
    "linked": "Q41679",
    "start_year": 1100,
    "end_year": 1350,
-   "verdict": "날짜 없음",
+   "verdict": "부분 일치",
    "best": {
     "qid": "Q41679",
     "ko": "스콜라 철학",
     "en": "scholasticism",
     "desc": null,
-    "types": [],
-    "start": null,
-    "end": null,
+    "types": [
+     "철학적 운동"
+    ],
+    "start": {
+     "prop": "P580",
+     "year": 1100,
+     "precision": 7
+    },
+    "end": {
+     "prop": "P582",
+     "year": 1700,
+     "precision": 7
+    },
     "term": "(지정한 번호)"
    },
    "others": []
@@ -12109,7 +12127,7 @@
    "linked": "Q864947",
    "start_year": -500,
    "end_year": -221,
-   "verdict": "날짜 없음",
+   "verdict": "부분 일치",
    "best": {
     "qid": "Q864947",
     "ko": "제자백가",
@@ -12120,8 +12138,16 @@
      "명수 100",
      "group"
     ],
-    "start": null,
-    "end": null,
+    "start": {
+     "prop": "P580",
+     "year": -601,
+     "precision": 7
+    },
+    "end": {
+     "prop": "P582",
+     "year": -221,
+     "precision": 9
+    },
     "term": "(지정한 번호)"
    },
    "others": []
@@ -14221,7 +14247,7 @@
    "best": {
     "qid": "Q47616",
     "ko": "백열등",
-    "en": "incandescent light bulb",
+    "en": "la bombilla",
     "desc": "높은 온도를 이용해서 빛을 내는 전기적인 조명 장치",
     "types": [
      "발명"
