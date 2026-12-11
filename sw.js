@@ -7,26 +7,27 @@
    왜 캐시 우선이 아닌가: 캐시 우선으로 두면 배포한 새 코드가 반영되지 않고
    예전 화면이 계속 보인다. 오프라인 지원은 예비용 캐시만으로 충분하다. */
 
-const CACHE_VERSION = 'bighistory-8e82f83c';
+const CACHE_VERSION = 'bighistory-ff4d8c9f';
 const NETWORK_TIMEOUT_MS = 4000;
 
 const PRECACHE = [
   './',
   './index.html',
-  './css/styles.css?v=8e82f83c',
-  './fonts/fonts.css?v=8e82f83c',
+  './css/styles.css?v=ff4d8c9f',
+  './fonts/fonts.css?v=ff4d8c9f',
   './fonts/gaegu-latin.woff2',
-  './js/data.js?v=8e82f83c',
-  './js/common.js?v=8e82f83c',
-  './js/icons.js?v=8e82f83c',
-  './js/hud.js?v=8e82f83c',
-  './js/branch.js?v=8e82f83c',
-  './js/quiz.js?v=8e82f83c',
-  './js/tour.js?v=8e82f83c',
-  './vendor/three.min.js?v=8e82f83c',
-  './js/plane.js?v=8e82f83c',
-  './js/zoom.js?v=8e82f83c',
-  './js/app.js?v=8e82f83c',
+  './js/data.js?v=ff4d8c9f',
+  './js/common.js?v=ff4d8c9f',
+  './js/icons.js?v=ff4d8c9f',
+  './js/hud.js?v=ff4d8c9f',
+  './js/branch.js?v=ff4d8c9f',
+  './js/quiz.js?v=ff4d8c9f',
+  './js/sheet.js?v=ff4d8c9f',
+  './js/tour.js?v=ff4d8c9f',
+  './vendor/three.min.js?v=ff4d8c9f',
+  './js/plane.js?v=ff4d8c9f',
+  './js/zoom.js?v=ff4d8c9f',
+  './js/app.js?v=ff4d8c9f',
   './manifest.webmanifest',
   './icons/icon.svg',
   './favicon.ico',
