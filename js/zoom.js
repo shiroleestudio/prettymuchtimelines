@@ -313,6 +313,7 @@
     var fonts = {};
     var lastTap = null;
     var pendingOpen = 0;   // 왕조 칸 톡 — 두 번 톡인지 보려고 잠깐 미룬 열기
+    var sel = null;        // 표 테마의 고른 범위 { c0, c1(열 번호), y0, y1(해) } — 복사해 표 프로그램에 붙인다
     var focus = null;      // 펼쳐 둔 항목 { id, entry, links, block } — 열을 채우며 커지고, 이름 아래로 설명이 나온다
     var grow = { col: -1, g: 0, target: 0 };   // 펼친 항목의 열이 넓어진 정도(0..1)
     var reading = false;   // 펼친 항목의 설명이 나와 있는가
@@ -476,6 +477,7 @@
      */
     function setData(entries, columns) {
       var keepU = cols.length && W ? uAtScreen(W / 2) : null;   // 가운데 보던 자리
+      if (sel) { sel = null; notifySelect(); }   // 열이 바뀌면 고른 범위는 뜻을 잃는다
       cols = columns.map(function (ds) {
         var mine = entries.filter(function (e) { return e._dataset === ds.id; });
         var events = mine.slice().sort(function (a, b) {
@@ -698,7 +700,8 @@
 
       reading = !!focus && grow.g > 0.5;
 
-      // 4) 열 이름 — 화면 위에 붙어 있다
+      // 4) 표 테마의 고른 범위, 그리고 열 이름 — 화면 위에 붙어 있다
+      if (sel && colors.sheet && !geo.on) drawSelection();
       drawHeads();
     }
 
@@ -1040,6 +1043,13 @@
         if (x > W || x + c < 0) continue;
         if (sheet) {
           // 표 테마 — 스프레드시트의 열 머리칸: 칸 경계선, 왼쪽에 열 문자(A, B, …), 그다음 색 점과 이름
+          var sr = selRange();
+          if (sr && i >= sr.c0 && i <= sr.c1) {   // 고른 열의 머리칸은 옅은 초록
+            ctx.fillStyle = colors.star;
+            ctx.globalAlpha = 0.14;
+            ctx.fillRect(x, 0, c, HEAD_H);
+            ctx.globalAlpha = 1;
+          }
           ctx.fillStyle = colors.grid;
           ctx.fillRect(Math.round(x + c) - 0.5, 0, 1, HEAD_H);
           var letter = colLetter(i);
@@ -1071,6 +1081,109 @@
       ctx.restore();
       ctx.strokeStyle = sheet ? colors.grid : colors.line;
       ctx.beginPath(); ctx.moveTo(0, HEAD_H); ctx.lineTo(W, HEAD_H); ctx.stroke();
+    }
+
+    // ------------------------------------------------- 표 테마: 범위 고르기 → 복사
+
+    /** 화면 x → 열 번호(열 사이 연도 축 칸이면 가까운 쪽). 열이 없으면 -1 */
+    function colAtX(x) {
+      var best = -1, bd = Infinity;
+      for (var i = 0; i < cols.length; i += 1) {
+        var a = xOfCol(i), b = a + colW(i);
+        if (x >= a && x < b) return i;
+        var d = Math.min(Math.abs(x - a), Math.abs(x - b));
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best;
+    }
+
+    function setSelEnd(p) {
+      var c = colAtX(p.sx);
+      if (c < 0) return;
+      sel.c1 = c;
+      sel.y1 = clamp(yearAt(p.sy), T_MIN, PRESENT);
+    }
+
+    function selRange() {
+      if (!sel) return null;
+      return {
+        c0: Math.min(sel.c0, sel.c1), c1: Math.max(sel.c0, sel.c1),
+        y0: Math.min(sel.y0, sel.y1), y1: Math.max(sel.y0, sel.y1)
+      };
+    }
+
+    /** 고른 범위에 걸친 항목 — 열(왼쪽부터)과, 시작 해 순서의 항목들 */
+    function selection() {
+      var r = selRange();
+      if (!r) return null;
+      var columns = [];
+      var rows = [];
+      for (var i = r.c0; i <= r.c1; i += 1) {
+        var col = cols[i];
+        if (!col) continue;
+        var k = columns.length;
+        columns.push(col.ds.label);
+        col.events.forEach(function (e) {
+          if (e.start_year <= r.y1 && e.end_year >= r.y0) rows.push({ entry: e, col: k });
+        });
+      }
+      rows.sort(function (a, b) {
+        return a.entry.start_year - b.entry.start_year || a.col - b.col || a.entry.end_year - b.entry.end_year;
+      });
+      return { columns: columns, rows: rows, y0: r.y0, y1: r.y1 };
+    }
+
+    function notifySelect() {
+      if (opts.onSelect) opts.onSelect(sel ? selection() : null);
+    }
+
+    function clearSelection() {
+      if (!sel) return;
+      sel = null;
+      notifySelect();
+      invalidate();
+    }
+
+    /** 고른 범위 — 옅은 초록 면에 초록 테두리, 고른 열의 머리칸도 칠한다(표 프로그램처럼) */
+    function drawSelection() {
+      var r = selRange();
+      if (!cols[r.c0] || !cols[r.c1]) return;
+      var x0 = xOfCol(r.c0);
+      var x1 = xOfCol(r.c1) + colW(r.c1);
+      var y0 = Math.max(yOf(r.y0), HEAD_H);
+      var y1 = Math.min(yOf(r.y1), Hv);
+      if (y1 < y0) y1 = y0;
+      ctx.save();
+      ctx.fillStyle = colors.star;
+      ctx.globalAlpha = 0.1;
+      ctx.fillRect(x0, y0, x1 - x0, Math.max(2, y1 - y0));
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = colors.star;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x0 + 1, y0 + 1, x1 - x0 - 2, Math.max(2, y1 - y0) - 2);
+      ctx.fillRect(x1 - 4, y1 - 4, 6, 6);   // 오른쪽 아래 모서리 점
+      ctx.restore();
+    }
+
+    /** 고르는 중 손가락·커서가 화면 가장자리에 가면 그쪽으로 저절로 넘긴다 */
+    function stepSelectScroll(dt) {
+      if (!gesture || gesture.kind !== 'select' || !gesture.active || !gesture.last) return false;
+      var p = gesture.last;
+      var top = HEAD_H + 24;
+      var bot = Hv - (opts.bottomCover ? opts.bottomCover() : 0) - 24;
+      var vy = p.sy < top ? p.sy - top : (p.sy > bot ? p.sy - bot : 0);
+      var vx = p.sx < 24 ? p.sx - 24 : (p.sx > W - 24 ? p.sx - (W - 24) : 0);
+      if (!vx && !vy) return false;
+      cam.t0 += clamp(vy, -80, 80) * 10 * dt / cam.s;
+      cam.x0 += clamp(vx, -80, 80) * 10 * dt;
+      clampCam();
+      setSelEnd(p);
+      return true;
+    }
+
+    function colIndexOf(entry) {
+      for (var i = 0; i < cols.length; i += 1) { if (cols[i].ds.id === entry._dataset) return i; }
+      return -1;
     }
 
     /** 0 → A, 25 → Z, 26 → AA — 표 테마의 열 머리 문자 */
@@ -1407,7 +1520,8 @@
 
     function step(dt, t) {
       var g = stepGrow(dt);
-      return stepMotion(dt, t) || g;
+      var sc = stepSelectScroll(dt);
+      return stepMotion(dt, t) || g || sc;
     }
 
     /** 펼친 항목의 열이 넓어지거나 돌아온다 — 날아가는 중이 아니면 화면 가운데 자리를 붙든 채 */
@@ -1640,7 +1754,10 @@
 
     canvas.addEventListener('pointerdown', function (e) {
       if (!active) return;
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      // 표 테마에서는 마우스 가운데 단추로 끌어 옮긴다(왼쪽 끌기는 범위 고르기)
+      var midPan = colors.sheet && e.pointerType === 'mouse' && e.button === 1;
+      if (e.pointerType === 'mouse' && e.button !== 0 && !midPan) return;
+      if (midPan) e.preventDefault();
       var p = local(e);
       pointers[e.pointerId] = p;
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
@@ -1650,6 +1767,9 @@
         // Alt(Option)+끌기 — 위로 밀면 눕고 아래로 당기면 선다
         gesture = { kind: 'tilt1', id: e.pointerId, sy0: p.sy, th0: tilt.target, active: true };
         canvas.classList.add('is-dragging');
+      } else if (ids.length === 1 && colors.sheet && !geo.on && e.pointerType === 'mouse' && !midPan) {
+        // 표 테마 + 마우스 — 끌면 범위를 고른다(조금도 안 움직이고 떼면 톡)
+        gesture = { kind: 'select', id: e.pointerId, sx0: p.sx, sy0: p.sy, at: e.timeStamp, active: false, p0: p };
       } else if (ids.length === 1) {
         // 튕겨 돌아오던 중에 잡아도 튀지 않게, 지금 보이는 자리를 손가락 기준 자리로 되돌려 둔다
         var L = limits();
@@ -1657,8 +1777,20 @@
           kind: 'pan', id: e.pointerId, x0: p.x, y0: p.y, sx0: p.sx, sy0: p.sy, at: e.timeStamp, active: false, samples: [],
           t0: unrubber(cam.t0, L.tA, L.tB, cam.s, Hv), cx0: unrubber(cam.x0, L.xA, L.xB, 1, W)
         };
+        // 표 테마 + 손가락 — 꾹 누르고 있으면(0.45초) 그 자리부터 범위 고르기로 바뀐다. 그냥 밀면 옮기기
+        if (colors.sheet && !geo.on && e.pointerType !== 'mouse') {
+          var g0 = gesture;
+          g0.press = setTimeout(function () {
+            if (gesture !== g0 || g0.active) return;
+            gesture = { kind: 'select', id: g0.id, sx0: p.sx, sy0: p.sy, at: g0.at, active: true, p0: p, last: p };
+            sel = { c0: Math.max(0, colAtX(p.sx)), c1: Math.max(0, colAtX(p.sx)), y0: yearAt(p.sy), y1: yearAt(p.sy) };
+            if (global.navigator && navigator.vibrate) navigator.vibrate(12);
+            invalidate();
+          }, 450);
+        }
       } else if (ids.length === 2) {
         // 어느 쪽인지 정해질 때까지 그대로 — 정해지면 처음 자리 기준으로 이어 간다
+        if (gesture) clearTimeout(gesture.press);
         gesture = { kind: 'two', ids: ids, a0: pointers[ids[0]], b0: pointers[ids[1]], th0: tilt.target, active: true };
       }
     });
@@ -1674,7 +1806,7 @@
       var p = local(e);
       if (!pointers[e.pointerId]) {
         var h = hitAt(p);   // 마우스를 올렸을 때 누를 수 있는 것 위면 손가락 모양
-        canvas.style.cursor = h ? 'pointer' : 'grab';
+        canvas.style.cursor = h ? 'pointer' : (colors.sheet && !geo.on ? 'cell' : 'grab');
         return;
       }
       pointers[e.pointerId] = p;
@@ -1697,10 +1829,23 @@
         setTilt(gesture.th0 - (p.sy - gesture.sy0) * TILT_PER_PX(), true);
         return;
       }
+      if (gesture.kind === 'select' && e.pointerId === gesture.id) {
+        gesture.last = p;
+        if (!gesture.active) {
+          if (Math.abs(p.sy - gesture.sy0) + Math.abs(p.sx - gesture.sx0) < 5) return;
+          gesture.active = true;
+          var c0 = colAtX(gesture.sx0);
+          sel = { c0: Math.max(0, c0), c1: Math.max(0, c0), y0: yearAt(gesture.sy0), y1: yearAt(gesture.sy0) };
+        }
+        setSelEnd(p);
+        invalidate();
+        return;
+      }
       if (gesture.kind === 'pan' && e.pointerId === gesture.id) {
         var dx = p.x - gesture.x0;
         var dy = p.y - gesture.y0;
         if (!gesture.active && Math.abs(p.sy - gesture.sy0) + Math.abs(p.sx - gesture.sx0) < 6) return;
+        clearTimeout(gesture.press);
         gesture.active = true;
         canvas.classList.add('is-dragging');
         // 상하좌우 어디로든 — 그림 한 장을 손으로 미는 것처럼. 끝 너머로는 고무줄처럼
@@ -1737,6 +1882,12 @@
         canvas.classList.remove('is-dragging');
         settleTilt();
         return;
+      }
+      clearTimeout(g.press);
+      if (g.kind === 'select') {
+        gesture = null;
+        if (g.active) { notifySelect(); invalidate(); return; }
+        g = { kind: 'select', at: g.at, active: false };   // 움직이지 않았으면 아래의 톡으로
       }
       if (g.kind === 'pinch') {
         // 손가락 하나가 남으면 그 손가락으로 이어서 끌 수 있게
@@ -1780,6 +1931,14 @@
       }
       lastTap = { t: tapAt, x: p.sx, y: p.sy };
       var h = hitAt(p);
+      if (colors.sheet && !geo.on) {
+        // 표 테마 — 톡 한 칸이 곧 고른 범위(그 항목 한 칸). 빈 곳을 톡 하면 고르기 해제
+        var hc = h && h.entry ? colIndexOf(h.entry) : -1;
+        if (hc >= 0) sel = { c0: hc, c1: hc, y0: h.entry.start_year, y1: h.entry.end_year };
+        else if (!h) sel = null;
+        notifySelect();
+        invalidate();
+      }
       if (h && h.act) {   // 펼친 항목 안 — 출처·갈림길
         clearTimeout(pendingOpen);
         h.act();
@@ -1805,6 +1964,8 @@
     }
 
     canvas.addEventListener('pointerup', release);
+    // 가운데 단추 — 브라우저의 자동 스크롤 대신 그림판 옮기기(표 테마)
+    canvas.addEventListener('mousedown', function (e) { if (e.button === 1 && colors.sheet) e.preventDefault(); });
     canvas.addEventListener('pointercancel', release);
 
     // 마우스·트랙패드 — 무한 캔버스 앱(Figma·Miro·tldraw)의 표준을 따른다.
@@ -1884,9 +2045,11 @@
         if (active) { readColors(); resize(); }
       },
       resize: resize,
-      refreshTheme: function () { readColors(); invalidate(); },
+      refreshTheme: function () { readColors(); if (!colors.sheet) clearSelection(); invalidate(); },
       redraw: invalidate,
       flyTo: flyTo,
+      selection: function () { return sel ? selection() : null; },   // 표 테마의 고른 범위(복사용)
+      clearSelection: clearSelection,
       flyToRange: flyToRange,
       focusEntry: focusEntry,
       blur: blur,

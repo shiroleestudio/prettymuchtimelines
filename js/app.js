@@ -29,6 +29,8 @@
     themeSeg: document.getElementById('theme-seg'),
     detailSeg: document.getElementById('detail-seg'),
     toast: document.getElementById('toast'),
+    selBar: document.getElementById('sel-bar'),
+    selCount: document.getElementById('sel-count'),
     viewTimeline: document.getElementById('view-timeline'),
     stage: document.getElementById('stage'),
     zoom: document.getElementById('zoom'),
@@ -975,6 +977,50 @@
     el.focusLive.textContent = entry.title + ', ' + (entry.era_note || C.periodLabel(entry.start_year, entry.end_year)) + '. ' + (entry.description || '');
   }
 
+  // ------------------------------------------------ 표 테마: 고른 범위 복사
+
+  /* 그림판에서 끌어 고른 범위(마우스는 왼쪽 끌기, 손가락은 꾹 누른 채 끌기)를 표 프로그램에 붙일 수 있게
+     탭으로 나눈 글(text/plain)과 <table>(text/html) 두 가지로 클립보드에 넣는다.
+     모양은 그림판 그대로 — 첫 줄은 머리(시작 연도 · 끝 연도 · 고른 열 이름들), 그다음 한 줄에 한 항목,
+     제목은 그 항목의 열 칸에. 연도는 숫자(기원전은 음수)라 표 프로그램에서 바로 정렬된다. */
+  function onSelect(info) {
+    var n = info ? info.rows.length : 0;
+    el.selBar.hidden = !info;
+    if (info) el.selCount.textContent = '개수: ' + n + (n ? '' : ' (고른 칸에 항목 없음)');
+  }
+
+  function selectionTable(info) {
+    var head = ['시작 연도', '끝 연도'].concat(info.columns);
+    var body = info.rows.map(function (r) {
+      var row = [String(r.entry.start_year), String(r.entry.end_year)];
+      for (var i = 0; i < info.columns.length; i += 1) row.push(i === r.col ? r.entry.title : '');
+      return row;
+    });
+    return [head].concat(body);
+  }
+
+  function tsvCell(v) { return /[\t\n"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function htmlCell(v) { return v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  /** 복사 — Ctrl/⌘+C 나 복사 단추가 부르는 copy 이벤트에서 클립보드에 넣는다. 넣었으면 true */
+  function onCopy(e) {
+    if (!state.sheet || state.tab !== 'timeline' || !zoom || isOpen(el.sheet)) return;
+    var t = document.activeElement;
+    if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName)) return;   // 찾기 칸 글자 복사는 그대로
+    var ws = window.getSelection && window.getSelection();
+    if (ws && !ws.isCollapsed && String(ws).trim()) return;   // 화면 글자를 긁어 고른 것도 그대로
+    var info = zoom.selection();
+    if (!info || !e.clipboardData) return;
+    var table = selectionTable(info);
+    e.clipboardData.setData('text/plain', table.map(function (r) { return r.map(tsvCell).join('\t'); }).join('\r\n'));
+    e.clipboardData.setData('text/html', '<table>' + table.map(function (r, i) {
+      var tag = i ? 'td' : 'th';
+      return '<tr>' + r.map(function (v) { return '<' + tag + '>' + htmlCell(v) + '</' + tag + '>'; }).join('') + '</tr>';
+    }).join('') + '</table>');
+    e.preventDefault();
+    showToast(info.rows.length + '개 항목을 복사했어요 — 표 프로그램에 붙여 넣으세요', 2200);
+  }
+
   // ------------------------------------------------ 펼치기(왕조가 확대되며 상세)
 
   /**
@@ -1249,8 +1295,12 @@
       {
         title: '움직이기',
         text: fine
-          ? '스크롤하면 위아래로는 시간을, 옆으로는 다른 나라·주제를 따라 움직여요. 끌어도 돼요.'
-          : '한 손가락으로 끌어서 움직여요. 휙 밀면 스르륵 미끄러져요.',
+          ? (state.sheet
+            ? '스크롤하면 위아래로는 시간을, 옆으로는 다른 나라·주제를 따라 움직여요. 끌면 범위를 골라 Ctrl+C 로 복사해요.'
+            : '스크롤하면 위아래로는 시간을, 옆으로는 다른 나라·주제를 따라 움직여요. 끌어도 돼요.')
+          : (state.sheet
+            ? '한 손가락으로 끌어서 움직여요. 꾹 누른 채 끌면 범위를 골라 복사할 수 있어요.'
+            : '한 손가락으로 끌어서 움직여요. 휙 밀면 스르륵 미끄러져요.'),
         place: 'top'
       },
       {
@@ -1318,6 +1368,11 @@
     bindSheetDrag();
 
     document.addEventListener('keydown', onKey);
+    document.addEventListener('copy', onCopy);
+    document.getElementById('sel-copy').addEventListener('click', function () {
+      try { if (!document.execCommand('copy')) showToast('복사하지 못했어요'); } catch (err) { showToast('복사하지 못했어요'); }
+    });
+    document.getElementById('sel-clear').addEventListener('click', function () { zoom.clearSelection(); });
 
     var remeasure = debounce(function () {
       measure();
@@ -1334,6 +1389,7 @@
     if (e.key === 'Escape') {
       if (isOpen(el.sheet)) closeSheet();
       else if (zoom && zoom.focused()) zoom.blur();
+      else if (zoom && zoom.selection()) zoom.clearSelection();
       return;
     }
     var target = e.target || {};
@@ -1391,6 +1447,7 @@
       focusY: function () { return layout.focus; },
       onCamera: onZoomCamera,
       openEntry: function (entry) { openEntry(entry, true); },   // 그림판에서 눌렀다(이미 화면에 있다)
+      onSelect: onSelect,                                         // 표 테마의 범위 고르기
       bottomCover: function () { return layout.cover; }   // 아래를 가리는 계기판·탭 높이
     });
     window.__bhZoom = zoom;   // 개발자 도구에서 확인용
