@@ -313,7 +313,6 @@
     var fonts = {};
     var lastTap = null;
     var pendingOpen = 0;   // 왕조 칸 톡 — 두 번 톡인지 보려고 잠깐 미룬 열기
-    var sel = null;        // 표 테마의 고른 범위 { c0, c1(열 번호), y0, y1(해) } — 복사해 표 프로그램에 붙인다
     var focus = null;      // 펼쳐 둔 항목 { id, entry, links, block } — 열을 채우며 커지고, 이름 아래로 설명이 나온다
     var grow = { col: -1, g: 0, target: 0 };   // 펼친 항목의 열이 넓어진 정도(0..1)
     var reading = false;   // 펼친 항목의 설명이 나와 있는가
@@ -459,9 +458,6 @@
         sky: v('--sky', '#f3e7d8'),
         line: v('--line-bg', 'rgba(92,61,46,.2)'),
         star: v('--star', '#b57a3e'),
-        head: v('--grid-head', '') || v('--sky', '#f3e7d8'),   // 표 테마 — 열 머리·연도 칸 바탕
-        grid: v('--grid-line', '') || v('--line-bg', 'rgba(92,61,46,.2)'),   // 표 테마 — 격자선
-        sheet: document.documentElement.classList.contains('is-sheet'),
         display: v('--display', 'sans-serif'),
         sans: v('--sans', 'sans-serif')
       };
@@ -477,7 +473,6 @@
      */
     function setData(entries, columns) {
       var keepU = cols.length && W ? uAtScreen(W / 2) : null;   // 가운데 보던 자리
-      if (sel) { sel = null; notifySelect(); }   // 열이 바뀌면 고른 범위는 뜻을 잃는다
       cols = columns.map(function (ds) {
         var mine = entries.filter(function (e) { return e._dataset === ds.id; });
         var events = mine.slice().sort(function (a, b) {
@@ -623,9 +618,6 @@
       ctx.closePath();
     }
 
-    /** 모서리 반지름 — 표 테마는 각지게(2px 까지만) */
-    function R(r) { return colors.sheet ? Math.min(r, 2) : r; }
-
     // 판에 쓰는 글꼴 — 붓에 넘기는 { px, weight, family }
     function font(px, weight, display) {
       var key = px + '|' + (weight || '') + '|' + (display ? 'd' : 's');
@@ -659,34 +651,29 @@
       var axL = axisLeft();
       var focusYear = yearAt(focusY());
 
-      var ticks = axisTicks(yTop, yBot);
-
-      // 1) 시대 띠(아주 옅은 면 + 경계선). 표 테마는 면 없이 경계선만 회색으로, 그 위에 행 격자
+      // 1) 시대 띠(아주 옅은 면 + 경계선)
       eras.forEach(function (era) {
         var a = yOf(era.start_year);
         var b = yOf(era.end_year);
         if (b < -10 || a > H + 10) return;
-        if (colors.sheet) { pp.rect(0, a, W, 1.5, colors.ink2, 0.35); return; }
         var strip = era.strip || '#8c6a4f';
         pp.rect(0, Math.max(a, 0), W, Math.min(b, H) - Math.max(a, 0), strip, 0.06);
         pp.rect(0, a, W, 1.5, strip, 0.5);
       });
-      if (colors.sheet) drawRowGrid(ticks);
 
       // 2) 열 — 경계선, 그리고 열마다 왕조 띠와 사건
       for (var i = 0; i < cols.length; i += 1) {
         var x = xOfCol(i);
         var ci = colW(i);
         if (x > W || x + ci < 0) continue;
-        var ca = colors.sheet ? 1 : 0.5;
-        pp.line(x, 0, x, H, colors.sheet ? colors.grid : colors.line, ca, 1);
+        pp.line(x, 0, x, H, colors.line, 0.5, 1);
         // 축 바로 앞 열과 마지막 열은 오른쪽 경계도
-        if (i === cols.length - 1 || i === axisAt - 1) pp.line(x + ci, 0, x + ci, H, colors.sheet ? colors.grid : colors.line, ca, 1);
+        if (i === cols.length - 1 || i === axisAt - 1) pp.line(x + ci, 0, x + ci, H, colors.line, 0.5, 1);
         drawColumn(cols[i], x, ci, yTop, yBot, focusYear);
       }
 
       // 3) 시간 눈금 — 열들 사이에 끼어 함께 움직이고, 화면 밖으로 나가려 하면 가장자리에 붙는다
-      drawAxis(axL, ticks);
+      drawAxis(axL, yTop, yBot);
       pp.end({
         th: geo.on ? geo.th : 0, P: geo.P, yP: geo.yP,
         pivot: geo.on ? geo.Dtop : geo.yP,          // 납작할 땐 판 좌표 = 화면 좌표
@@ -700,8 +687,7 @@
 
       reading = !!focus && grow.g > 0.5;
 
-      // 4) 표 테마의 고른 범위, 그리고 열 이름 — 화면 위에 붙어 있다
-      if (sel && colors.sheet && !geo.on) drawSelection();
+      // 4) 열 이름 — 화면 위에 붙어 있다
       drawHeads();
     }
 
@@ -727,7 +713,7 @@
         var a = yOf(pd.start_year);
         var b = yOf(pd.end_year);
         if (b < 0 || a > H) return;
-        pp.rect(x + 2, a + 1, pw - 3, Math.max(2, b - a - 2), col.ds.color, i % 2 ? 0.34 : 0.2, R(4));
+        pp.rect(x + 2, a + 1, pw - 3, Math.max(2, b - a - 2), col.ds.color, i % 2 ? 0.34 : 0.2, 4);
         hits.push({ x: x, y: a, w: pw, h: b - a, era: pd });
         if (pw < 16) return;
         var f = font(11, '700');
@@ -768,7 +754,7 @@
         var last = p.y1 >= e.end_year;
         var ga = first ? 1 : 0;
         var gb = last ? 1 : 0;
-        var rad = first && last ? R(Math.min(6, w / 2)) : 0;
+        var rad = first && last ? Math.min(6, w / 2) : 0;
         var hh = Math.max(2, b - a - ga - gb);
         if (me) mine.push({ x: px, y: a + ga, w: w, h: hh, color: e._color, alpha: alpha + 0.06, rad: rad, e: e });
         else {
@@ -854,7 +840,7 @@
             labeled[id] = true;
             rects.push(r);
             // 넉넉히 커지면 이름 아래로 한 문장 설명이 비쳐 나온다(줌할수록 또렷하게)
-            var room = colors.sheet ? 0 : clamp((k.w - 150) / 60, 0, 1);   // 표 테마는 칸에 제목만
+            var room = clamp((k.w - 150) / 60, 0, 1);
             if (room > 0 && e.description) {
               var fd = font(12.5);
               var lines = wrap(e.description, k.w - 14, fd);
@@ -930,14 +916,22 @@
         var f = font(11, '700');
         var w = pp.measure(label, f) + 12;
         var bx = x + c - w - 4;
-        pp.rect(bx, cy - 9, w, 18, colors.inkBg, 0.78, R(9));
+        pp.rect(bx, cy - 9, w, 18, colors.inkBg, 0.78, 9);
         pp.text(label, bx + 6, cy + 4, f, colors.foam);
         hits.push({ x: bx - 4, y: cy - 13, w: w + 8, h: 26, cluster: g.sum / g.n, col: col });
       });
     }
 
-    /** 연도 눈금 자리 — [{ y, yr, step }]. 연도 축과 표 테마의 행 격자가 함께 쓴다 */
-    function axisTicks(yTop, yBot) {
+    /** axL = 연도 축 칸의 왼쪽(화면 x). 눈금·글자는 칸 오른쪽 선(ax)에 붙는다 */
+    function drawAxis(axL, yTop, yBot) {
+      var flip = axisFlip();
+      var ax = axisLine();
+      var dir = flip ? -1 : 1;                 // 눈금이 그림 쪽으로 뻗는 방향의 반대
+      var tx = flip ? axL + 12 : ax - 12;      // 연도 글자 자리
+      var align = flip ? 'left' : 'right';
+      // 눈금 칸 바탕(가장자리에 붙어 열 위에 얹혀도 읽히게). 눕히면 비스듬한 띠가 무거워 보여 옅게
+      pp.rect(axL, 0, axisW(), H, colors.sky, geo.th > 0.02 ? 0.5 : 0.86);
+
       // 눌린 축이라 1년의 길이가 자리마다 다르다 — 눈금 간격은 그 자리의 실제 px 로 고른다(56px 이상).
       // 큰 간격(1만 년)부터 작은 간격 순으로, 이미 놓인 눈금과 48px 이상 떨어지는 자리에만 놓는다.
       // 그래서 드문 구간에는 성긴 눈금이, 빽빽한 구간에는 촘촘한 눈금이 한 화면에 나란히 나온다
@@ -963,37 +957,6 @@
           placed.push({ y: y, yr: yr, step: step });
         }
       }
-      return placed;
-    }
-
-    /** 표 테마의 행 격자 — 연도 눈금마다 한 줄, 그 사이를 약 24px 칸으로 나눠 옅은 줄 */
-    function drawRowGrid(ticks) {
-      var ys = ticks.map(function (t) { return t.y; }).sort(function (a, b) { return a - b; });
-      ys.forEach(function (y, i) {
-        pp.line(0, y, W, y, colors.grid, 1, 1);
-        var next = ys[i + 1];
-        if (next == null) return;
-        var n = Math.round((next - y) / 24);
-        for (var k = 1; k < n; k += 1) pp.line(0, y + (next - y) * k / n, W, y + (next - y) * k / n, colors.grid, 0.55, 1);
-      });
-    }
-
-    /** axL = 연도 축 칸의 왼쪽(화면 x). 눈금·글자는 칸 오른쪽 선(ax)에 붙는다 */
-    function drawAxis(axL, placed) {
-      var flip = axisFlip();
-      var ax = axisLine();
-      var dir = flip ? -1 : 1;                 // 눈금이 그림 쪽으로 뻗는 방향의 반대
-      var tx = flip ? axL + 12 : ax - 12;      // 연도 글자 자리
-      var align = flip ? 'left' : 'right';
-      // 눈금 칸 바탕(가장자리에 붙어 열 위에 얹혀도 읽히게). 눕히면 비스듬한 띠가 무거워 보여 옅게.
-      // 표 테마는 행 번호 칸처럼 회색 바탕을 꽉 채운다
-      if (colors.sheet) {
-        pp.rect(axL, 0, axisW(), H, colors.head, geo.th > 0.02 ? 0.7 : 1);
-        pp.line(axL, 0, axL, H, colors.grid, 1, 1);
-      } else {
-        pp.rect(axL, 0, axisW(), H, colors.sky, geo.th > 0.02 ? 0.5 : 0.86);
-      }
-
       placed.forEach(function (tk) {
         var y = tk.y;
         var yr = tk.yr;
@@ -1029,9 +992,8 @@
       var f = proj(W / 2, py).f;
       var left = proj(0, py).x;
       var right = proj(W, py).x;
-      var sheet = colors.sheet;
-      ctx.fillStyle = sheet ? colors.head : colors.sky;
-      ctx.globalAlpha = sheet ? 1 : 0.9;
+      ctx.fillStyle = colors.sky;
+      ctx.globalAlpha = 0.9;
       ctx.fillRect(0, 0, W, HEAD_H);
       ctx.globalAlpha = 1;
       ctx.save();
@@ -1041,156 +1003,21 @@
         var x = W / 2 + (xOfCol(i) - W / 2) * f;
         var c = colW(i) * f;
         if (x > W || x + c < 0) continue;
-        if (sheet) {
-          // 표 테마 — 스프레드시트의 열 머리칸: 칸 경계선, 왼쪽에 열 문자(A, B, …), 그다음 색 점과 이름
-          var sr = selRange();
-          if (sr && i >= sr.c0 && i <= sr.c1) {   // 고른 열의 머리칸은 옅은 초록
-            ctx.fillStyle = colors.star;
-            ctx.globalAlpha = 0.14;
-            ctx.fillRect(x, 0, c, HEAD_H);
-            ctx.globalAlpha = 1;
-          }
-          ctx.fillStyle = colors.grid;
-          ctx.fillRect(Math.round(x + c) - 0.5, 0, 1, HEAD_H);
-          var letter = colLetter(i);
-          ctx.font = '12px ' + colors.sans;
-          ctx.fillStyle = colors.ink2;
-          var lw = c > 40 ? ctx.measureText(letter).width + 8 : 0;
-          if (lw) ctx.fillText(letter, x + 7, HEAD_H / 2 + 4);
-          ctx.fillStyle = col.ds.color;
-          ctx.beginPath(); ctx.arc(x + 10 + lw, HEAD_H / 2, 4, 0, 6.2832); ctx.fill();
-          if (c > 64) {
-            ctx.font = '600 12px ' + colors.sans;
-            ctx.fillStyle = colors.ink;
-            ctx.fillText(fitText(col.ds.label, c - 30 - lw), x + 19 + lw, HEAD_H / 2 + 4);
-          }
-        } else {
-          ctx.fillStyle = colors.foam;
-          roundRect(x + 3, 4, c - 6, HEAD_H - 8, 10);
-          ctx.fill();
-          ctx.fillStyle = col.ds.color;
-          ctx.beginPath(); ctx.arc(x + 14, HEAD_H / 2, 4.5, 0, 6.2832); ctx.fill();
-          if (c > 64) {
-            ctx.font = '700 12px ' + colors.sans;
-            ctx.fillStyle = colors.ink;
-            ctx.fillText(fitText(col.ds.label, c - 34), x + 24, HEAD_H / 2 + 4);
-          }
+        ctx.fillStyle = colors.foam;
+        roundRect(x + 3, 4, c - 6, HEAD_H - 8, 10);
+        ctx.fill();
+        ctx.fillStyle = col.ds.color;
+        ctx.beginPath(); ctx.arc(x + 14, HEAD_H / 2, 4.5, 0, 6.2832); ctx.fill();
+        if (c > 64) {
+          ctx.font = '700 12px ' + colors.sans;
+          ctx.fillStyle = colors.ink;
+          ctx.fillText(fitText(col.ds.label, c - 34), x + 24, HEAD_H / 2 + 4);
         }
         hits.push({ x: x, y: 0, w: c, h: HEAD_H, head: i, scr: true });
       }
       ctx.restore();
-      ctx.strokeStyle = sheet ? colors.grid : colors.line;
+      ctx.strokeStyle = colors.line;
       ctx.beginPath(); ctx.moveTo(0, HEAD_H); ctx.lineTo(W, HEAD_H); ctx.stroke();
-    }
-
-    // ------------------------------------------------- 표 테마: 범위 고르기 → 복사
-
-    /** 화면 x → 열 번호(열 사이 연도 축 칸이면 가까운 쪽). 열이 없으면 -1 */
-    function colAtX(x) {
-      var best = -1, bd = Infinity;
-      for (var i = 0; i < cols.length; i += 1) {
-        var a = xOfCol(i), b = a + colW(i);
-        if (x >= a && x < b) return i;
-        var d = Math.min(Math.abs(x - a), Math.abs(x - b));
-        if (d < bd) { bd = d; best = i; }
-      }
-      return best;
-    }
-
-    function setSelEnd(p) {
-      var c = colAtX(p.sx);
-      if (c < 0) return;
-      sel.c1 = c;
-      sel.y1 = clamp(yearAt(p.sy), T_MIN, PRESENT);
-    }
-
-    function selRange() {
-      if (!sel) return null;
-      return {
-        c0: Math.min(sel.c0, sel.c1), c1: Math.max(sel.c0, sel.c1),
-        y0: Math.min(sel.y0, sel.y1), y1: Math.max(sel.y0, sel.y1)
-      };
-    }
-
-    /** 고른 범위에 걸친 항목 — 열(왼쪽부터)과, 시작 해 순서의 항목들 */
-    function selection() {
-      var r = selRange();
-      if (!r) return null;
-      var columns = [];
-      var rows = [];
-      for (var i = r.c0; i <= r.c1; i += 1) {
-        var col = cols[i];
-        if (!col) continue;
-        var k = columns.length;
-        columns.push(col.ds.label);
-        col.events.forEach(function (e) {
-          if (e.start_year <= r.y1 && e.end_year >= r.y0) rows.push({ entry: e, col: k });
-        });
-      }
-      rows.sort(function (a, b) {
-        return a.entry.start_year - b.entry.start_year || a.col - b.col || a.entry.end_year - b.entry.end_year;
-      });
-      return { columns: columns, rows: rows, y0: r.y0, y1: r.y1 };
-    }
-
-    function notifySelect() {
-      if (opts.onSelect) opts.onSelect(sel ? selection() : null);
-    }
-
-    function clearSelection() {
-      if (!sel) return;
-      sel = null;
-      notifySelect();
-      invalidate();
-    }
-
-    /** 고른 범위 — 옅은 초록 면에 초록 테두리, 고른 열의 머리칸도 칠한다(표 프로그램처럼) */
-    function drawSelection() {
-      var r = selRange();
-      if (!cols[r.c0] || !cols[r.c1]) return;
-      var x0 = xOfCol(r.c0);
-      var x1 = xOfCol(r.c1) + colW(r.c1);
-      var y0 = Math.max(yOf(r.y0), HEAD_H);
-      var y1 = Math.min(yOf(r.y1), Hv);
-      if (y1 < y0) y1 = y0;
-      ctx.save();
-      ctx.fillStyle = colors.star;
-      ctx.globalAlpha = 0.1;
-      ctx.fillRect(x0, y0, x1 - x0, Math.max(2, y1 - y0));
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = colors.star;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x0 + 1, y0 + 1, x1 - x0 - 2, Math.max(2, y1 - y0) - 2);
-      ctx.fillRect(x1 - 4, y1 - 4, 6, 6);   // 오른쪽 아래 모서리 점
-      ctx.restore();
-    }
-
-    /** 고르는 중 손가락·커서가 화면 가장자리에 가면 그쪽으로 저절로 넘긴다 */
-    function stepSelectScroll(dt) {
-      if (!gesture || gesture.kind !== 'select' || !gesture.active || !gesture.last) return false;
-      var p = gesture.last;
-      var top = HEAD_H + 24;
-      var bot = Hv - (opts.bottomCover ? opts.bottomCover() : 0) - 24;
-      var vy = p.sy < top ? p.sy - top : (p.sy > bot ? p.sy - bot : 0);
-      var vx = p.sx < 24 ? p.sx - 24 : (p.sx > W - 24 ? p.sx - (W - 24) : 0);
-      if (!vx && !vy) return false;
-      cam.t0 += clamp(vy, -80, 80) * 10 * dt / cam.s;
-      cam.x0 += clamp(vx, -80, 80) * 10 * dt;
-      clampCam();
-      setSelEnd(p);
-      return true;
-    }
-
-    function colIndexOf(entry) {
-      for (var i = 0; i < cols.length; i += 1) { if (cols[i].ds.id === entry._dataset) return i; }
-      return -1;
-    }
-
-    /** 0 → A, 25 → Z, 26 → AA — 표 테마의 열 머리 문자 */
-    function colLetter(i) {
-      var t = '';
-      for (i += 1; i > 0; i = Math.floor((i - 1) / 26)) t = String.fromCharCode(65 + (i - 1) % 26) + t;
-      return t;
     }
 
     // ------------------------------------------------- 자리 잡기(겹치지 않게)
@@ -1221,8 +1048,8 @@
 
     function tryPlace(grid, ex, ew, ev, y) {
       if (y < HEAD_H - 20) return true;   // 열 이름 줄 밑으로 들어간 것은 그리지 않고 묶음으로도 세지 않는다
-      // 카드 — 열이 충분히 넓을 때(표 테마는 카드 없이 제목 칸만 — 1칸 1항목, 상세는 눌러서 팝업으로)
-      if (ew >= 150 && !colors.sheet) {
+      // 카드 — 열이 충분히 넓을 때
+      if (ew >= 150) {
         var cardW = Math.min(ew, 260);
         var cardSpan = Math.ceil((cardW + 8) / UNIT);
         var c = findSlot(grid, cardW, y - 12, y - 12 + CARD_H, cardSpan);
@@ -1254,9 +1081,7 @@
 
     function measureLabel(ev) {
       if (labelWidth[ev.id]) return labelWidth[ev.id];
-      var w = colors.sheet
-        ? Math.min(190, pp.measure(ev.title, font(13))) + 16   // 표 칸: 왼쪽 색 띠 3 + 여백
-        : Math.min(190, pp.measure(ev.title, font(13))) + (iconOf(ev) ? 34 : 30);   // drawLabel 의 왼쪽 여백과 같아야 글자가 잘리지 않는다
+      var w = Math.min(190, pp.measure(ev.title, font(13))) + (iconOf(ev) ? 34 : 30);   // drawLabel 의 왼쪽 여백과 같아야 글자가 잘리지 않는다
       labelWidth[ev.id] = w;
       return w;
     }
@@ -1301,8 +1126,8 @@
 
 
     function drawCard(ev, x, y, w) {
-      pp.card(x, y, w, CARD_H, R(14), colors.foam, 'rgba(58, 42, 36, .14)', 12, 4);
-      pp.strip(x, y, w, CARD_H, R(14), 6, ev._color);
+      pp.card(x, y, w, CARD_H, 14, colors.foam, 'rgba(58, 42, 36, .14)', 12, 4);
+      pp.strip(x, y, w, CARD_H, 14, 6, ev._color);
       var years = ev.end_year !== ev.start_year ? yearText(ev.start_year) + '–' + yearText(ev.end_year) : yearText(ev.start_year);
       var fy = font(11);
       var ft = font(14, '700');
@@ -1315,18 +1140,7 @@
 
     function drawLabel(ev, x, y, w) {
       var f = font(13);
-      if (colors.sheet) {
-        // 표 칸 — 흰 칸에 격자색 테두리, 왼쪽에 카테고리 색 띠, 제목만
-        pp.rect(x, y, w, LABEL_H, colors.foam, 1);
-        pp.rect(x, y, w, 1, colors.grid, 1);
-        pp.rect(x, y + LABEL_H - 1, w, 1, colors.grid, 1);
-        pp.rect(x + w - 1, y, 1, LABEL_H, colors.grid, 1);
-        pp.rect(x, y, 3, LABEL_H, ev._color, 1);
-        pp.text(pfit(ev.title, w - 14, f), x + 8, y + LABEL_H / 2 + 4.5, f, colors.ink);
-        hits.push({ x: x, y: y, w: w, h: LABEL_H, entry: ev });
-        return;
-      }
-      pp.rect(x, y, w, LABEL_H, colors.foam, 0.92, R(12));
+      pp.rect(x, y, w, LABEL_H, colors.foam, 0.92, 12);
       var ic = iconOf(ev);
       if (ic) pp.icon(ic, x + 7, y + (LABEL_H - ICON) / 2, ICON, ev._color);
       else pp.circle(x + 12, y + LABEL_H / 2, 4.5, ev._color);
@@ -1335,11 +1149,6 @@
     }
 
     function drawDot(ev, x, y) {
-      if (colors.sheet) {   // 표 테마는 점 대신 작은 색 칸
-        pp.rect(x - 5, y - 5, 10, 10, ev._color, 0.9);
-        hits.push({ x: x - 9, y: y - 9, w: 18, h: 18, entry: ev });
-        return;
-      }
       pp.circle(x, y, DOT / 2 - 1 + 0.75, colors.foam);
       pp.circle(x, y, DOT / 2 - 1 - 0.75, ev._color);
       hits.push({ x: x - 9, y: y - 9, w: 18, h: 18, entry: ev });
@@ -1421,7 +1230,7 @@
         if (r.rule) { pp.line(x, ry, x + w, ry, colors.line, alpha, 1, [3, 4]); return; }
         if (r.pill) {
           var fp = font(13, '700');
-          pp.rect(x, ry, w, r.h, colors.sky, alpha, R(r.h / 2));
+          pp.rect(x, ry, w, r.h, colors.sky, alpha, r.h / 2);
           pp.text(pfit(r.pill.label + ' →', w - 24, fp), x + 14, ry + 20, fp, colors.ink, alpha);
           if (alpha > 0.5) hits.push({ x: x, y: ry, w: w, h: r.h, act: r.pill.run });
           return;
@@ -1472,8 +1281,8 @@
       var body = bodyRows(ev, focus.links, w - 32);
       var h = CARD_H + (body.h + 14) * G;
       outline(x, y, w, h);
-      pp.card(x, y, w, h, R(14), colors.foam, 'rgba(58, 42, 36, .16)', 14, 4);
-      pp.strip(x, y, w, h, R(14), 6, ev._color);
+      pp.card(x, y, w, h, 14, colors.foam, 'rgba(58, 42, 36, .16)', 14, 4);
+      pp.strip(x, y, w, h, 14, 6, ev._color);
       hits.push({ x: x, y: y, w: w, h: h, entry: ev });
       var years = ev.era_note || (ev.end_year !== ev.start_year ? yearText(ev.start_year) + '–' + yearText(ev.end_year) : yearText(ev.start_year));
       var fy = font(11);
@@ -1520,8 +1329,7 @@
 
     function step(dt, t) {
       var g = stepGrow(dt);
-      var sc = stepSelectScroll(dt);
-      return stepMotion(dt, t) || g || sc;
+      return stepMotion(dt, t) || g;
     }
 
     /** 펼친 항목의 열이 넓어지거나 돌아온다 — 날아가는 중이 아니면 화면 가운데 자리를 붙든 채 */
@@ -1754,10 +1562,7 @@
 
     canvas.addEventListener('pointerdown', function (e) {
       if (!active) return;
-      // 표 테마에서는 마우스 가운데 단추로 끌어 옮긴다(왼쪽 끌기는 범위 고르기)
-      var midPan = colors.sheet && e.pointerType === 'mouse' && e.button === 1;
-      if (e.pointerType === 'mouse' && e.button !== 0 && !midPan) return;
-      if (midPan) e.preventDefault();
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       var p = local(e);
       pointers[e.pointerId] = p;
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
@@ -1767,9 +1572,6 @@
         // Alt(Option)+끌기 — 위로 밀면 눕고 아래로 당기면 선다
         gesture = { kind: 'tilt1', id: e.pointerId, sy0: p.sy, th0: tilt.target, active: true };
         canvas.classList.add('is-dragging');
-      } else if (ids.length === 1 && colors.sheet && !geo.on && e.pointerType === 'mouse' && !midPan) {
-        // 표 테마 + 마우스 — 끌면 범위를 고른다(조금도 안 움직이고 떼면 톡)
-        gesture = { kind: 'select', id: e.pointerId, sx0: p.sx, sy0: p.sy, at: e.timeStamp, active: false, p0: p };
       } else if (ids.length === 1) {
         // 튕겨 돌아오던 중에 잡아도 튀지 않게, 지금 보이는 자리를 손가락 기준 자리로 되돌려 둔다
         var L = limits();
@@ -1777,20 +1579,8 @@
           kind: 'pan', id: e.pointerId, x0: p.x, y0: p.y, sx0: p.sx, sy0: p.sy, at: e.timeStamp, active: false, samples: [],
           t0: unrubber(cam.t0, L.tA, L.tB, cam.s, Hv), cx0: unrubber(cam.x0, L.xA, L.xB, 1, W)
         };
-        // 표 테마 + 손가락 — 꾹 누르고 있으면(0.45초) 그 자리부터 범위 고르기로 바뀐다. 그냥 밀면 옮기기
-        if (colors.sheet && !geo.on && e.pointerType !== 'mouse') {
-          var g0 = gesture;
-          g0.press = setTimeout(function () {
-            if (gesture !== g0 || g0.active) return;
-            gesture = { kind: 'select', id: g0.id, sx0: p.sx, sy0: p.sy, at: g0.at, active: true, p0: p, last: p };
-            sel = { c0: Math.max(0, colAtX(p.sx)), c1: Math.max(0, colAtX(p.sx)), y0: yearAt(p.sy), y1: yearAt(p.sy) };
-            if (global.navigator && navigator.vibrate) navigator.vibrate(12);
-            invalidate();
-          }, 450);
-        }
       } else if (ids.length === 2) {
         // 어느 쪽인지 정해질 때까지 그대로 — 정해지면 처음 자리 기준으로 이어 간다
-        if (gesture) clearTimeout(gesture.press);
         gesture = { kind: 'two', ids: ids, a0: pointers[ids[0]], b0: pointers[ids[1]], th0: tilt.target, active: true };
       }
     });
@@ -1806,7 +1596,7 @@
       var p = local(e);
       if (!pointers[e.pointerId]) {
         var h = hitAt(p);   // 마우스를 올렸을 때 누를 수 있는 것 위면 손가락 모양
-        canvas.style.cursor = h ? 'pointer' : (colors.sheet && !geo.on ? 'cell' : 'grab');
+        canvas.style.cursor = h ? 'pointer' : 'grab';
         return;
       }
       pointers[e.pointerId] = p;
@@ -1829,23 +1619,10 @@
         setTilt(gesture.th0 - (p.sy - gesture.sy0) * TILT_PER_PX(), true);
         return;
       }
-      if (gesture.kind === 'select' && e.pointerId === gesture.id) {
-        gesture.last = p;
-        if (!gesture.active) {
-          if (Math.abs(p.sy - gesture.sy0) + Math.abs(p.sx - gesture.sx0) < 5) return;
-          gesture.active = true;
-          var c0 = colAtX(gesture.sx0);
-          sel = { c0: Math.max(0, c0), c1: Math.max(0, c0), y0: yearAt(gesture.sy0), y1: yearAt(gesture.sy0) };
-        }
-        setSelEnd(p);
-        invalidate();
-        return;
-      }
       if (gesture.kind === 'pan' && e.pointerId === gesture.id) {
         var dx = p.x - gesture.x0;
         var dy = p.y - gesture.y0;
         if (!gesture.active && Math.abs(p.sy - gesture.sy0) + Math.abs(p.sx - gesture.sx0) < 6) return;
-        clearTimeout(gesture.press);
         gesture.active = true;
         canvas.classList.add('is-dragging');
         // 상하좌우 어디로든 — 그림 한 장을 손으로 미는 것처럼. 끝 너머로는 고무줄처럼
@@ -1882,12 +1659,6 @@
         canvas.classList.remove('is-dragging');
         settleTilt();
         return;
-      }
-      clearTimeout(g.press);
-      if (g.kind === 'select') {
-        gesture = null;
-        if (g.active) { notifySelect(); invalidate(); return; }
-        g = { kind: 'select', at: g.at, active: false };   // 움직이지 않았으면 아래의 톡으로
       }
       if (g.kind === 'pinch') {
         // 손가락 하나가 남으면 그 손가락으로 이어서 끌 수 있게
@@ -1931,14 +1702,6 @@
       }
       lastTap = { t: tapAt, x: p.sx, y: p.sy };
       var h = hitAt(p);
-      if (colors.sheet && !geo.on) {
-        // 표 테마 — 톡 한 칸이 곧 고른 범위(그 항목 한 칸). 빈 곳을 톡 하면 고르기 해제
-        var hc = h && h.entry ? colIndexOf(h.entry) : -1;
-        if (hc >= 0) sel = { c0: hc, c1: hc, y0: h.entry.start_year, y1: h.entry.end_year };
-        else if (!h) sel = null;
-        notifySelect();
-        invalidate();
-      }
       if (h && h.act) {   // 펼친 항목 안 — 출처·갈림길
         clearTimeout(pendingOpen);
         h.act();
@@ -1964,8 +1727,6 @@
     }
 
     canvas.addEventListener('pointerup', release);
-    // 가운데 단추 — 브라우저의 자동 스크롤 대신 그림판 옮기기(표 테마)
-    canvas.addEventListener('mousedown', function (e) { if (e.button === 1 && colors.sheet) e.preventDefault(); });
     canvas.addEventListener('pointercancel', release);
 
     // 마우스·트랙패드 — 무한 캔버스 앱(Figma·Miro·tldraw)의 표준을 따른다.
@@ -2045,11 +1806,9 @@
         if (active) { readColors(); resize(); }
       },
       resize: resize,
-      refreshTheme: function () { readColors(); if (!colors.sheet) clearSelection(); invalidate(); },
+      refreshTheme: function () { readColors(); invalidate(); },
       redraw: invalidate,
       flyTo: flyTo,
-      selection: function () { return sel ? selection() : null; },   // 표 테마의 고른 범위(복사용)
-      clearSelection: clearSelection,
       flyToRange: flyToRange,
       focusEntry: focusEntry,
       blur: blur,

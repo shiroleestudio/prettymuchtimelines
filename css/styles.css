@@ -2412,11 +2412,11 @@ body {
 /* ------------------------------------------------------------ 표 테마 (<html class="is-sheet">)
 
    설정의 '표'. 흰 바탕에 회색 격자를 그은 스프레드시트 모양 — 남이 봐도 표 작업처럼 보이게.
-   · 그림판(js/zoom.js)은 같은 클래스를 읽어 열 머리를 A·B·C 머리칸으로, 연도 축을 행 번호 칸처럼,
-     사건을 제목만 든 네모 칸(1칸 1항목)으로 그린다. 칸을 누르면 상세는 가운데 팝업(.sheet)으로 뜬다(app.js).
-   · 배경 그라데이션·색 블롭·종이결·디오라마 그림은 끈다(그림은 아예 불러오지 않는다).
+   · 연표 탭은 그림판 대신 진짜 표(.table-view, js/sheet.js) — 열 문자·행 번호, 같은 해 = 같은 행, 1칸 1항목.
+     칸을 누르면 상세는 가운데 팝업(.sheet). 끌어서 고르고 복사하면 표 프로그램에 그대로 붙는다.
+   · 무대·그림판·계기판·초점선, 배경 그라데이션·색 블롭·종이결은 숨긴다(그림은 아예 불러오지 않는다).
    · 손글씨 글꼴 대신 기기 기본 고딕. 둥근 알약은 각진 칸으로. 특정 회사의 로고·상표는 쓰지 않는다.
-   · 시로는 머리 로고와 시대 띠 손잡이에 그대로 남는다.
+   · 시로는 머리 로고에 그대로 남는다.
    · 글 페이지(p/page.css)에도 같은 토큰의 표 테마가 있다 — 색을 바꾸면 두 곳 다. */
 
 .is-sheet {
@@ -2436,8 +2436,8 @@ body {
   --star-glow: rgba(30, 123, 69, .2);
   --focus-ink: #1e7b45;
   --card-focus: #1e7b45;
-  --grid-head: #f8f9fa;                /* 열 머리·행 번호 칸 바탕(그림판이 읽는다) */
-  --grid-line: #e2e3e3;                /* 격자선(그림판이 읽는다) */
+  --grid-head: #f8f9fa;                /* 열 머리·행 번호 칸 바탕 */
+  --grid-line: #e2e3e3;                /* 격자선 */
   --shadow-1: none;
   --shadow-2: 0 1px 3px rgba(60, 64, 67, .2);
   --shadow-3: 0 4px 16px rgba(60, 64, 67, .25);
@@ -2450,7 +2450,10 @@ body {
 .is-sheet .bg-gradient,
 .is-sheet .bg-blob,
 .is-sheet .bg-grain,
-.is-sheet .stage { display: none; }
+.is-sheet .stage,
+.is-sheet .zoom-box,
+.is-sheet .focus-line,
+.is-sheet .view--timeline .hud { display: none; }
 .is-sheet .app { background: #fff; transition: none; }
 
 /* 머리 — 이름줄 + 수식줄(fx) 모양의 찾기 칸 */
@@ -2487,18 +2490,6 @@ body {
 }
 .is-sheet .finder__input:focus { border-color: var(--star); box-shadow: inset 0 0 0 1px var(--star); }
 @media (max-width: 640px) { .is-sheet .head { flex-wrap: wrap; } .is-sheet .finder { flex: 1 1 100%; } }
-
-/* 초점선 — 행 번호 칸의 '선택된 칸' 모양 */
-.is-sheet .focus-line::before { border-top: 1px solid var(--star); opacity: .45; }
-.is-sheet .focus-line span {
-  left: calc(var(--ring-x, 94px) - 16px);
-  top: -11px;
-  width: 32px;
-  height: 22px;
-  border-radius: 0;
-  box-shadow: none;
-  animation: none;
-}
 
 /* 아래 탭 — 시트 탭 줄 */
 .is-sheet .tabbar {
@@ -2608,15 +2599,96 @@ body {
 .is-sheet .branch-link { border: 1px solid var(--line); background: var(--foam-2); color: var(--ink); font-weight: 600; }
 .is-sheet .branch-link:hover { background: #e6f4ea; }
 
-/* 고른 범위 막대 — 표 프로그램의 아래 상태 표시줄 '개수: N' 처럼. 범위는 표 테마에서만 생긴다 */
-.sel-bar {
+/* 표 — 표 테마의 연표 탭(js/sheet.js). 머리 아래부터 탭 줄 위까지 이 상자가 스크롤한다 */
+.table-view { display: none; }
+.is-sheet .table-view {
+  display: block;
+  position: absolute;
+  inset: 0 0 calc(env(safe-area-inset-bottom) + 38px) 0;
+  overflow: auto;
+  background: #fff;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.xl {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+.xl th, .xl td {
+  height: 24px;
+  padding: 0 8px;
+  border-right: 1px solid var(--grid-line);
+  border-bottom: 1px solid var(--grid-line);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  font-weight: 400;
+}
+.xl td { min-width: 132px; max-width: 200px; }
+/* 머리(열 문자 줄 + 1행 열 이름) — 통째로 위에 붙는다 */
+.xl thead { position: sticky; top: 0; z-index: 3; }
+.xl thead th {
+  background: var(--grid-head);
+  color: var(--ink-2);
+  text-align: center;
+  font-size: 12px;
+}
+/* 행 번호 칸 — 왼쪽에 붙는다 */
+.xl .xl__row, .xl .xl__corner {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 44px;
+  background: var(--grid-head);
+  color: var(--ink-2);
+  text-align: center;
+  font-size: 12px;
+}
+.xl .xl__corner { z-index: 3; }
+/* 연도 칸(A열) — 행 번호 옆에 붙고 숫자는 오른쪽 맞춤 */
+.xl td.xl__year {
+  position: sticky;
+  left: 45px;
+  z-index: 1;
+  min-width: 72px;
+  background: #fff;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  border-right-color: #c6c9cc;
+}
+.xl thead th.xl__year { position: sticky; left: 45px; z-index: 1; }
+/* 1행 — 열 이름(머리 줄) */
+.xl .xl__head > td { background: #fff; font-weight: 600; border-bottom-color: #c6c9cc; }
+.xl .xl__head > td.xl__year { background: var(--grid-head); }
+.xl__dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; vertical-align: 1px; }
+.xl { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.xl th[data-col], .xl th[data-row], .xl .xl__corner { cursor: pointer; }
+.xl td { cursor: cell; }
+/* 고른 범위 — 옅은 초록 면, 바깥 테두리만 초록(표 프로그램처럼). 고른 열 문자·행 번호도 칠한다 */
+.xl td.is-sel {
+  --t: 0px; --b: 0px; --l: 0px; --r: 0px;
+  background-color: #e6f4ea;
+  box-shadow: inset 0 var(--t) 0 var(--star), inset 0 calc(-1 * var(--b)) 0 var(--star),
+    inset var(--l) 0 0 var(--star), inset calc(-1 * var(--r)) 0 0 var(--star);
+}
+.xl td.is-top { --t: 2px; }
+.xl td.is-bottom { --b: 2px; }
+.xl td.is-left { --l: 2px; }
+.xl td.is-right { --r: 2px; }
+.xl th.is-sel { background: #d3e8da; color: var(--star); font-weight: 600; }
+
+/* 고른 범위 상태 줄 — 탭 줄 바로 위 오른쪽 */
+.sel-bar { display: none; }
+.is-sheet .sel-bar:not([hidden]) {
+  display: flex;
   position: absolute;
   z-index: 25;
-  right: 12px;
-  bottom: calc(env(safe-area-inset-bottom) + 46px + 64px);   /* 탭 줄 + 계기판 위 */
-  display: flex;
+  right: 14px;
+  bottom: calc(env(safe-area-inset-bottom) + 50px);
   align-items: center;
-  gap: 0;
   background: var(--foam);
   border: 1px solid var(--line);
   border-radius: 2px;
@@ -2624,11 +2696,10 @@ body {
   font-size: 13px;
   color: var(--ink);
 }
-.sel-bar[hidden] { display: none; }
-.sel-bar__count { padding: 0 12px; white-space: nowrap; }
+.sel-bar__count { padding: 0 12px; white-space: nowrap; color: var(--ink-2); }
 .sel-bar__btn {
   height: 32px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 0;
   border-left: 1px solid var(--line);
   background: transparent;
@@ -2638,4 +2709,3 @@ body {
   cursor: pointer;
 }
 .sel-bar__btn:hover { background: #e6f4ea; }
-.sel-bar__x { color: var(--ink-2); font-weight: 400; padding: 0 11px; }

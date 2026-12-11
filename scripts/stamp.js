@@ -31,6 +31,7 @@ const ASSETS = [
   'js/branch.js',
   'js/quiz.js',
   'js/tour.js',
+  'js/sheet.js',
   'vendor/three.min.js',
   'js/plane.js',
   'js/zoom.js',

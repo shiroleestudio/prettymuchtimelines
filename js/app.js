@@ -14,6 +14,7 @@
   var B = window.BigHistoryBranch;
   var Z = window.BigHistoryZoom;
   var Q = window.BigHistoryQuiz;
+  var S = window.BigHistorySheet;
   var T = window.BigHistoryTour;
 
   var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -29,6 +30,7 @@
     themeSeg: document.getElementById('theme-seg'),
     detailSeg: document.getElementById('detail-seg'),
     toast: document.getElementById('toast'),
+    tableView: document.getElementById('table-view'),
     selBar: document.getElementById('sel-bar'),
     selCount: document.getElementById('sel-count'),
     viewTimeline: document.getElementById('view-timeline'),
@@ -98,6 +100,7 @@
   var hud = null;
   var branch = null;
   var zoom = null;
+  var table = null;   // 표 테마의 표(js/sheet.js)
   var quiz = null;
   var tour = null;
 
@@ -259,6 +262,7 @@
   /** 카테고리를 바꿨을 때 — 그림판의 열과 계기판 띠를 다시 */
   function refresh() {
     zoom.setData(visibleEntries(), activeColumns());
+    if (state.sheet && table) table.render(visibleEntries(), activeColumns());
     buildScrubber();
     live.year = null;   // '지금 이때'도 다시
     zoom.redraw();
@@ -386,8 +390,10 @@
       }
     });
     placeTabPill();
-    if (zoom) zoom.setActive(id === 'timeline');
+    if (zoom) zoom.setActive(id === 'timeline' && !state.sheet);   // 표 테마에서는 그림판을 쉬게
     if (id === 'timeline') measure();
+    // 표 테마로 시작했거나 쓰다가 돌아오면 그림판은 크기를 몰랐다 — 처음 보이는 지금 첫 화면으로
+    if (id === 'timeline' && !state.sheet && state.needHome && zoom) { state.needHome = false; zoom.home(); }
     if (id === 'search') el.search.focus();
     if (id === 'info') { placeThemePill(); placeDetailPill(); }   // 숨어 있던 동안엔 폭을 잴 수 없었다
   }
@@ -952,13 +958,11 @@
   }
 
   /**
-   * 표 테마 — 그림판은 칸을 펼치지 않는다(1칸 1항목). 상세는 팝업으로. 다른 화면에서 왔으면 그 해로 옮겨 간다(배율 그대로).
+   * 표 테마 — 그림판 대신 표(js/sheet.js)가 보인다. 그 항목의 칸으로 스크롤해 표시하고 상세는 팝업으로.
    * 팝업에는 펼친 칸과 같은 것(연도·설명·출처·갈림길)에, 해설(설정을 켰을 때)과 공유 단추를 더한다.
    */
-  function openSheetCell(entry, fromCanvas) {
-    var col = activeColumns().map(function (ds) { return ds.id; }).indexOf(entry._dataset);
-    zoom.blur();
-    if (!fromCanvas) zoom.flyTo(entry.start_year, null, { col: col });   // 검색·퀴즈 등에서 왔으면 그 자리로
+  function openSheetCell(entry) {
+    if (table) table.reveal(entry);
     openSheet(entry);
     if (state.detail && entry.detail && entry.detail.length) {
       entry.detail.forEach(function (para) {
@@ -979,46 +983,22 @@
 
   // ------------------------------------------------ 표 테마: 고른 범위 복사
 
-  /* 그림판에서 끌어 고른 범위(마우스는 왼쪽 끌기, 손가락은 꾹 누른 채 끌기)를 표 프로그램에 붙일 수 있게
-     탭으로 나눈 글(text/plain)과 <table>(text/html) 두 가지로 클립보드에 넣는다.
-     모양은 그림판 그대로 — 첫 줄은 머리(시작 연도 · 끝 연도 · 고른 열 이름들), 그다음 한 줄에 한 항목,
-     제목은 그 항목의 열 칸에. 연도는 숫자(기원전은 음수)라 표 프로그램에서 바로 정렬된다. */
-  function onSelect(info) {
-    var n = info ? info.rows.length : 0;
+  function onTableSelect(info) {
     el.selBar.hidden = !info;
-    if (info) el.selCount.textContent = '개수: ' + n + (n ? '' : ' (고른 칸에 항목 없음)');
+    if (info) el.selCount.textContent = info.count > 1 ? '칸 ' + info.count + ' · 항목 ' + info.items : '칸 1';
   }
 
-  function selectionTable(info) {
-    var head = ['시작 연도', '끝 연도'].concat(info.columns);
-    var body = info.rows.map(function (r) {
-      var row = [String(r.entry.start_year), String(r.entry.end_year)];
-      for (var i = 0; i < info.columns.length; i += 1) row.push(i === r.col ? r.entry.title : '');
-      return row;
-    });
-    return [head].concat(body);
-  }
-
-  function tsvCell(v) { return /[\t\n"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-  function htmlCell(v) { return v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-
-  /** 복사 — Ctrl/⌘+C 나 복사 단추가 부르는 copy 이벤트에서 클립보드에 넣는다. 넣었으면 true */
+  /* Ctrl/⌘+C 와 '복사' 단추 — copy 이벤트에서 고른 범위를 탭 구분 글 + HTML 표로 넣는다(js/sheet.js selected) */
   function onCopy(e) {
-    if (!state.sheet || state.tab !== 'timeline' || !zoom || isOpen(el.sheet)) return;
+    if (!state.sheet || state.tab !== 'timeline' || !table || isOpen(el.sheet)) return;
     var t = document.activeElement;
     if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName)) return;   // 찾기 칸 글자 복사는 그대로
-    var ws = window.getSelection && window.getSelection();
-    if (ws && !ws.isCollapsed && String(ws).trim()) return;   // 화면 글자를 긁어 고른 것도 그대로
-    var info = zoom.selection();
-    if (!info || !e.clipboardData) return;
-    var table = selectionTable(info);
-    e.clipboardData.setData('text/plain', table.map(function (r) { return r.map(tsvCell).join('\t'); }).join('\r\n'));
-    e.clipboardData.setData('text/html', '<table>' + table.map(function (r, i) {
-      var tag = i ? 'td' : 'th';
-      return '<tr>' + r.map(function (v) { return '<' + tag + '>' + htmlCell(v) + '</' + tag + '>'; }).join('') + '</tr>';
-    }).join('') + '</table>');
+    var data = table.selected();
+    if (!data || !e.clipboardData) return;
+    e.clipboardData.setData('text/plain', data.text);
+    e.clipboardData.setData('text/html', data.html);
     e.preventDefault();
-    showToast(info.rows.length + '개 항목을 복사했어요 — 표 프로그램에 붙여 넣으세요', 2200);
+    showToast('복사했어요 — 엑셀·구글 시트에 붙여 넣으세요', 2000);
   }
 
   // ------------------------------------------------ 펼치기(왕조가 확대되며 상세)
@@ -1027,7 +1007,7 @@
    * 항목 열기 — 어디서 눌렀든(그림판·검색·퀴즈·계기판·갈림길) 연표로 와서
    * 그 왕조·사건이 화면을 채우도록 날아가고, 도착하면 그림판의 그 옆에 상세가 쓰인다.
    */
-  function openEntry(entry, fromCanvas) {
+  function openEntry(entry) {
     if (!zoom) { openSheet(entry); return; }
     if (state.off[entry._dataset]) {   // 꺼 둔 카테고리면 켠다
       state.off[entry._dataset] = false;
@@ -1035,7 +1015,7 @@
       refresh();
     }
     if (state.tab !== 'timeline') setTab('timeline');
-    if (state.sheet) { openSheetCell(entry, fromCanvas); return; }
+    if (state.sheet) { openSheetCell(entry); return; }
     if (isOpen(el.sheet)) closeSheet();
     // 이 항목에서 갈라지는 가상 역사(갈림길)가 있으면 바로 들어가는 길
     var links = branch ? branch.scenariosFor(entry.id).map(function (sc) {
@@ -1173,6 +1153,9 @@
     state.sheet = sheet;
     markLook(night, sheet);
     paint.gradient = paint.blobs = null;
+    if (sheet && table) table.render(visibleEntries(), activeColumns());
+    if (!sheet) state.needHome = true;
+    if (zoom) zoom.setActive(state.tab === 'timeline' && !sheet);
     if (zoom) zoom.refreshTheme();
     paint(state.eraIndex, state.progress);
   }
@@ -1295,12 +1278,8 @@
       {
         title: '움직이기',
         text: fine
-          ? (state.sheet
-            ? '스크롤하면 위아래로는 시간을, 옆으로는 다른 나라·주제를 따라 움직여요. 끌면 범위를 골라 Ctrl+C 로 복사해요.'
-            : '스크롤하면 위아래로는 시간을, 옆으로는 다른 나라·주제를 따라 움직여요. 끌어도 돼요.')
-          : (state.sheet
-            ? '한 손가락으로 끌어서 움직여요. 꾹 누른 채 끌면 범위를 골라 복사할 수 있어요.'
-            : '한 손가락으로 끌어서 움직여요. 휙 밀면 스르륵 미끄러져요.'),
+          ? '스크롤하면 위아래로는 시간을, 옆으로는 다른 나라·주제를 따라 움직여요. 끌어도 돼요.'
+          : '한 손가락으로 끌어서 움직여요. 휙 밀면 스르륵 미끄러져요.',
         place: 'top'
       },
       {
@@ -1372,7 +1351,6 @@
     document.getElementById('sel-copy').addEventListener('click', function () {
       try { if (!document.execCommand('copy')) showToast('복사하지 못했어요'); } catch (err) { showToast('복사하지 못했어요'); }
     });
-    document.getElementById('sel-clear').addEventListener('click', function () { zoom.clearSelection(); });
 
     var remeasure = debounce(function () {
       measure();
@@ -1389,7 +1367,7 @@
     if (e.key === 'Escape') {
       if (isOpen(el.sheet)) closeSheet();
       else if (zoom && zoom.focused()) zoom.blur();
-      else if (zoom && zoom.selection()) zoom.clearSelection();
+      else if (state.sheet && table) table.clear();
       return;
     }
     var target = e.target || {};
@@ -1401,6 +1379,7 @@
       return;
     }
     if (state.tab !== 'timeline' || isOpen(el.sheet)) return;
+    if (state.sheet) return;   // 표 테마 — 화살표·PageDown 은 표 스크롤 그대로
     if ((e.key === ' ' || e.key === 'Enter') && target.tagName === 'BUTTON') return;
 
     var page = Math.max(120, (el.viewTimeline.clientHeight - layout.cover) * 0.8);
@@ -1438,6 +1417,7 @@
     // 펼쳐 둔 계기판은 그림판을 다시 만지면 접힌다
     el.zoom.addEventListener('pointerdown', function () { hud.fold(); }, { passive: true });
 
+    table = S.create(el.tableView, { openEntry: openEntry, onSelect: onTableSelect });
     zoom = Z.create(el.zoom, {
       plane: document.getElementById('zoom-plane'),
       force2d: /[?&]2d\b/.test(location.search),   // ?2d — WebGL 없는 기기처럼(확인용)
@@ -1446,8 +1426,7 @@
       present: presentYear(),
       focusY: function () { return layout.focus; },
       onCamera: onZoomCamera,
-      openEntry: function (entry) { openEntry(entry, true); },   // 그림판에서 눌렀다(이미 화면에 있다)
-      onSelect: onSelect,                                         // 표 테마의 범위 고르기
+      openEntry: openEntry,
       bottomCover: function () { return layout.cover; }   // 아래를 가리는 계기판·탭 높이
     });
     window.__bhZoom = zoom;   // 개발자 도구에서 확인용
@@ -1485,9 +1464,10 @@
     paint(0, 0);
     setTab('timeline');
     zoom.setData(visibleEntries(), activeColumns());
+    if (state.sheet) table.render(visibleEntries(), activeColumns());
     buildScrubber();
     measure();
-    zoom.home();
+    if (state.sheet) state.needHome = true; else zoom.home();
 
     // 처음 온 사람에게 사용법 안내(안내 내용이 크게 바뀌면 키 번호를 올려 다시 보여 준다)
     tour = T.create({ key: 'bighistory.tour1', steps: tourSteps() });
@@ -1495,7 +1475,7 @@
     var deep = /^#e=([a-z0-9-]+)$/.exec(location.hash);
     var target = deep && data.entries.filter(function (x) { return x.id === deep[1]; })[0];
     if (target) setTimeout(function () { openEntry(target); }, 400);
-    else setTimeout(function () { if (state.tab === 'timeline') tour.start(false); }, 700);
+    else setTimeout(function () { if (state.tab === 'timeline' && !state.sheet) tour.start(false); }, 700);   // 안내는 그림판 이야기라 표 테마에서는 띄우지 않는다
     document.getElementById('tour-again').addEventListener('click', function () {
       setTab('timeline');
       tour.start(true);

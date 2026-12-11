@@ -7,26 +7,27 @@
    왜 캐시 우선이 아닌가: 캐시 우선으로 두면 배포한 새 코드가 반영되지 않고
    예전 화면이 계속 보인다. 오프라인 지원은 예비용 캐시만으로 충분하다. */
 
-const CACHE_VERSION = 'bighistory-bd6594b1';
+const CACHE_VERSION = 'bighistory-b7606669';
 const NETWORK_TIMEOUT_MS = 4000;
 
 const PRECACHE = [
   './',
   './index.html',
-  './css/styles.css?v=bd6594b1',
-  './fonts/fonts.css?v=bd6594b1',
+  './css/styles.css?v=b7606669',
+  './fonts/fonts.css?v=b7606669',
   './fonts/gaegu-latin.woff2',
-  './js/data.js?v=bd6594b1',
-  './js/common.js?v=bd6594b1',
-  './js/icons.js?v=bd6594b1',
-  './js/hud.js?v=bd6594b1',
-  './js/branch.js?v=bd6594b1',
-  './js/quiz.js?v=bd6594b1',
-  './js/tour.js?v=bd6594b1',
-  './vendor/three.min.js?v=bd6594b1',
-  './js/plane.js?v=bd6594b1',
-  './js/zoom.js?v=bd6594b1',
-  './js/app.js?v=bd6594b1',
+  './js/data.js?v=b7606669',
+  './js/common.js?v=b7606669',
+  './js/icons.js?v=b7606669',
+  './js/hud.js?v=b7606669',
+  './js/branch.js?v=b7606669',
+  './js/quiz.js?v=b7606669',
+  './js/sheet.js?v=b7606669',
+  './js/tour.js?v=b7606669',
+  './vendor/three.min.js?v=b7606669',
+  './js/plane.js?v=b7606669',
+  './js/zoom.js?v=b7606669',
+  './js/app.js?v=b7606669',
   './manifest.webmanifest',
   './icons/icon.svg',
   './favicon.ico',
