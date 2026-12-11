@@ -75,6 +75,7 @@
     tab: 'timeline',
     night: false,      // 다크 팔레트인지. 테마 설정(system/light/dark)에서 정해진다
     theme: 'light',
+    sheet: false,   // 표 테마(theme 'sheet') — 흰 바탕·격자, 배경 그림 없음
     detail: false,     // 설정의 '상세 해설'(기본 끔) — 켜면 펼친 칸에 '해설 읽기' 단추
     eraIndex: 0,
     off: {},          // 꺼진 카테고리 id
@@ -221,7 +222,7 @@
     var kept = 0;
     stageScenes.forEach(function (sc, i) {
       var o = os[i];
-      if (o < cut || (o === cut && kept >= 2) || !o) o = 0; else kept += 1;
+      if (state.sheet || o < cut || (o === cut && kept >= 2) || !o) o = 0; else kept += 1;   // 표 테마에는 그림이 없다
       if (year >= sc.a && year < sc.b) label = sc.label;
       if (o !== sc.o) {
         sc.o = o;
@@ -386,7 +387,7 @@
     if (zoom) zoom.setActive(id === 'timeline');
     if (id === 'timeline') measure();
     if (id === 'search') el.search.focus();
-    if (id === 'info') placeThemePill();
+    if (id === 'info') { placeThemePill(); placeDetailPill(); }   // 숨어 있던 동안엔 폭을 잴 수 없었다
   }
 
   /** 탭 아래 알약이 통통 튀며 따라간다. */
@@ -948,13 +949,39 @@
     reveal(el.sheetScrim);
   }
 
+  /**
+   * 표 테마 — 그림판은 칸을 펼치지 않는다(1칸 1항목). 상세는 팝업으로. 다른 화면에서 왔으면 그 해로 옮겨 간다(배율 그대로).
+   * 팝업에는 펼친 칸과 같은 것(연도·설명·출처·갈림길)에, 해설(설정을 켰을 때)과 공유 단추를 더한다.
+   */
+  function openSheetCell(entry, fromCanvas) {
+    var col = activeColumns().map(function (ds) { return ds.id; }).indexOf(entry._dataset);
+    zoom.blur();
+    if (!fromCanvas) zoom.flyTo(entry.start_year, null, { col: col });   // 검색·퀴즈 등에서 왔으면 그 자리로
+    openSheet(entry);
+    if (state.detail && entry.detail && entry.detail.length) {
+      entry.detail.forEach(function (para) {
+        var p = document.createElement('p');
+        p.className = 'sheet__para';
+        p.textContent = para;
+        el.sheetBody.appendChild(p);
+      });
+    }
+    var share = document.createElement('button');
+    share.type = 'button';
+    share.className = 'branch-link';
+    share.textContent = '이 항목 공유';
+    share.addEventListener('click', function () { shareEntry(entry); });
+    el.sheetBody.appendChild(share);
+    el.focusLive.textContent = entry.title + ', ' + (entry.era_note || C.periodLabel(entry.start_year, entry.end_year)) + '. ' + (entry.description || '');
+  }
+
   // ------------------------------------------------ 펼치기(왕조가 확대되며 상세)
 
   /**
    * 항목 열기 — 어디서 눌렀든(그림판·검색·퀴즈·계기판·갈림길) 연표로 와서
    * 그 왕조·사건이 화면을 채우도록 날아가고, 도착하면 그림판의 그 옆에 상세가 쓰인다.
    */
-  function openEntry(entry) {
+  function openEntry(entry, fromCanvas) {
     if (!zoom) { openSheet(entry); return; }
     if (state.off[entry._dataset]) {   // 꺼 둔 카테고리면 켠다
       state.off[entry._dataset] = false;
@@ -962,6 +989,7 @@
       refresh();
     }
     if (state.tab !== 'timeline') setTab('timeline');
+    if (state.sheet) { openSheetCell(entry, fromCanvas); return; }
     if (isOpen(el.sheet)) closeSheet();
     // 이 항목에서 갈라지는 가상 역사(갈림길)가 있으면 바로 들어가는 길
     var links = branch ? branch.scenariosFor(entry.id).map(function (sc) {
@@ -1091,34 +1119,38 @@
     zone.addEventListener('pointercancel', up);
   }
 
-  // ------------------------------------------------------------ 낮/야경
+  // ------------------------------------------------------------ 낮/야경/표
 
-  function setNight(night) {
+  /** 다크 여부나 표 테마가 바뀌었을 때 — 클래스를 맞추고 배경·그림판을 다시 칠한다 */
+  function setLook(night, sheet) {
     state.night = night;
-    markNight(night);
+    state.sheet = sheet;
+    markLook(night, sheet);
     paint.gradient = paint.blobs = null;
     if (zoom) zoom.refreshTheme();
     paint(state.eraIndex, state.progress);
   }
 
-  /** <html> 의 is-night 와 브라우저 상단 색만 맞춘다(그리기는 setNight). */
-  function markNight(night) {
+  /** <html> 의 is-night·is-sheet 와 브라우저 상단 색만 맞춘다(그리기는 setLook). */
+  function markLook(night, sheet) {
     document.documentElement.classList.toggle('is-night', night);
+    document.documentElement.classList.toggle('is-sheet', sheet);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', night ? '#1c1724' : '#f3e7d8');
+    if (meta) meta.setAttribute('content', sheet ? '#f8f9fa' : (night ? '#1c1724' : '#f3e7d8'));
   }
 
   // ------------------------------------------------------------ 테마 설정
 
-  /* 설정 탭의 시스템 / 라이트 / 다크. 기본은 라이트. index.html 의 머리 스크립트가
-     저장된 값을 스타일보다 먼저 읽어 첫 화면이 깜빡이지 않게 한다. */
+  /* 설정 탭의 시스템 / 라이트 / 다크 / 표. 기본은 라이트. index.html 의 머리 스크립트가
+     저장된 값을 스타일보다 먼저 읽어 첫 화면이 깜빡이지 않게 한다.
+     표(sheet)는 흰 바탕에 격자를 그은 스프레드시트 모양 — 남의 눈에 표 작업처럼 보이는 테마. */
   var THEME_KEY = 'bighistory.theme';
   var darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
   function loadTheme() {
     try {
       var v = localStorage.getItem(THEME_KEY);
-      return v === 'system' || v === 'dark' ? v : 'light';
+      return v === 'system' || v === 'dark' || v === 'sheet' ? v : 'light';
     } catch (err) { return 'light'; }
   }
 
@@ -1146,11 +1178,13 @@
     });
     placeThemePill();
     var night = resolveNight(theme);
+    var sheet = theme === 'sheet';
     if (silent) {
       state.night = night;
-      markNight(night);
-    } else if (night !== state.night) {
-      setNight(night);
+      state.sheet = sheet;
+      markLook(night, sheet);
+    } else if (night !== state.night || sheet !== state.sheet) {
+      setLook(night, sheet);
     }
     if (save) {
       try { localStorage.setItem(THEME_KEY, theme); } catch (err) { /* 저장 못 해도 동작엔 지장 없음 */ }
@@ -1356,7 +1390,7 @@
       present: presentYear(),
       focusY: function () { return layout.focus; },
       onCamera: onZoomCamera,
-      openEntry: openEntry,
+      openEntry: function (entry) { openEntry(entry, true); },   // 그림판에서 눌렀다(이미 화면에 있다)
       bottomCover: function () { return layout.cover; }   // 아래를 가리는 계기판·탭 높이
     });
     window.__bhZoom = zoom;   // 개발자 도구에서 확인용

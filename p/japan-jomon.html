@@ -29,6 +29,7 @@
         var t = localStorage.getItem('bighistory.theme');
         var dark = t === 'dark' || (t === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (dark) document.documentElement.classList.add('is-night');
+        if (t === 'sheet') document.documentElement.classList.add('is-sheet');
       } catch (err) { /* 저장소를 못 읽어도 기본(라이트)으로 */ }
     })();
   </script>

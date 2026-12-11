@@ -458,6 +458,9 @@
         sky: v('--sky', '#f3e7d8'),
         line: v('--line-bg', 'rgba(92,61,46,.2)'),
         star: v('--star', '#b57a3e'),
+        head: v('--grid-head', '') || v('--sky', '#f3e7d8'),   // 표 테마 — 열 머리·연도 칸 바탕
+        grid: v('--grid-line', '') || v('--line-bg', 'rgba(92,61,46,.2)'),   // 표 테마 — 격자선
+        sheet: document.documentElement.classList.contains('is-sheet'),
         display: v('--display', 'sans-serif'),
         sans: v('--sans', 'sans-serif')
       };
@@ -618,6 +621,9 @@
       ctx.closePath();
     }
 
+    /** 모서리 반지름 — 표 테마는 각지게(2px 까지만) */
+    function R(r) { return colors.sheet ? Math.min(r, 2) : r; }
+
     // 판에 쓰는 글꼴 — 붓에 넘기는 { px, weight, family }
     function font(px, weight, display) {
       var key = px + '|' + (weight || '') + '|' + (display ? 'd' : 's');
@@ -651,29 +657,34 @@
       var axL = axisLeft();
       var focusYear = yearAt(focusY());
 
-      // 1) 시대 띠(아주 옅은 면 + 경계선)
+      var ticks = axisTicks(yTop, yBot);
+
+      // 1) 시대 띠(아주 옅은 면 + 경계선). 표 테마는 면 없이 경계선만 회색으로, 그 위에 행 격자
       eras.forEach(function (era) {
         var a = yOf(era.start_year);
         var b = yOf(era.end_year);
         if (b < -10 || a > H + 10) return;
+        if (colors.sheet) { pp.rect(0, a, W, 1.5, colors.ink2, 0.35); return; }
         var strip = era.strip || '#8c6a4f';
         pp.rect(0, Math.max(a, 0), W, Math.min(b, H) - Math.max(a, 0), strip, 0.06);
         pp.rect(0, a, W, 1.5, strip, 0.5);
       });
+      if (colors.sheet) drawRowGrid(ticks);
 
       // 2) 열 — 경계선, 그리고 열마다 왕조 띠와 사건
       for (var i = 0; i < cols.length; i += 1) {
         var x = xOfCol(i);
         var ci = colW(i);
         if (x > W || x + ci < 0) continue;
-        pp.line(x, 0, x, H, colors.line, 0.5, 1);
+        var ca = colors.sheet ? 1 : 0.5;
+        pp.line(x, 0, x, H, colors.sheet ? colors.grid : colors.line, ca, 1);
         // 축 바로 앞 열과 마지막 열은 오른쪽 경계도
-        if (i === cols.length - 1 || i === axisAt - 1) pp.line(x + ci, 0, x + ci, H, colors.line, 0.5, 1);
+        if (i === cols.length - 1 || i === axisAt - 1) pp.line(x + ci, 0, x + ci, H, colors.sheet ? colors.grid : colors.line, ca, 1);
         drawColumn(cols[i], x, ci, yTop, yBot, focusYear);
       }
 
       // 3) 시간 눈금 — 열들 사이에 끼어 함께 움직이고, 화면 밖으로 나가려 하면 가장자리에 붙는다
-      drawAxis(axL, yTop, yBot);
+      drawAxis(axL, ticks);
       pp.end({
         th: geo.on ? geo.th : 0, P: geo.P, yP: geo.yP,
         pivot: geo.on ? geo.Dtop : geo.yP,          // 납작할 땐 판 좌표 = 화면 좌표
@@ -713,7 +724,7 @@
         var a = yOf(pd.start_year);
         var b = yOf(pd.end_year);
         if (b < 0 || a > H) return;
-        pp.rect(x + 2, a + 1, pw - 3, Math.max(2, b - a - 2), col.ds.color, i % 2 ? 0.34 : 0.2, 4);
+        pp.rect(x + 2, a + 1, pw - 3, Math.max(2, b - a - 2), col.ds.color, i % 2 ? 0.34 : 0.2, R(4));
         hits.push({ x: x, y: a, w: pw, h: b - a, era: pd });
         if (pw < 16) return;
         var f = font(11, '700');
@@ -754,7 +765,7 @@
         var last = p.y1 >= e.end_year;
         var ga = first ? 1 : 0;
         var gb = last ? 1 : 0;
-        var rad = first && last ? Math.min(6, w / 2) : 0;
+        var rad = first && last ? R(Math.min(6, w / 2)) : 0;
         var hh = Math.max(2, b - a - ga - gb);
         if (me) mine.push({ x: px, y: a + ga, w: w, h: hh, color: e._color, alpha: alpha + 0.06, rad: rad, e: e });
         else {
@@ -840,7 +851,7 @@
             labeled[id] = true;
             rects.push(r);
             // 넉넉히 커지면 이름 아래로 한 문장 설명이 비쳐 나온다(줌할수록 또렷하게)
-            var room = clamp((k.w - 150) / 60, 0, 1);
+            var room = colors.sheet ? 0 : clamp((k.w - 150) / 60, 0, 1);   // 표 테마는 칸에 제목만
             if (room > 0 && e.description) {
               var fd = font(12.5);
               var lines = wrap(e.description, k.w - 14, fd);
@@ -916,22 +927,14 @@
         var f = font(11, '700');
         var w = pp.measure(label, f) + 12;
         var bx = x + c - w - 4;
-        pp.rect(bx, cy - 9, w, 18, colors.inkBg, 0.78, 9);
+        pp.rect(bx, cy - 9, w, 18, colors.inkBg, 0.78, R(9));
         pp.text(label, bx + 6, cy + 4, f, colors.foam);
         hits.push({ x: bx - 4, y: cy - 13, w: w + 8, h: 26, cluster: g.sum / g.n, col: col });
       });
     }
 
-    /** axL = 연도 축 칸의 왼쪽(화면 x). 눈금·글자는 칸 오른쪽 선(ax)에 붙는다 */
-    function drawAxis(axL, yTop, yBot) {
-      var flip = axisFlip();
-      var ax = axisLine();
-      var dir = flip ? -1 : 1;                 // 눈금이 그림 쪽으로 뻗는 방향의 반대
-      var tx = flip ? axL + 12 : ax - 12;      // 연도 글자 자리
-      var align = flip ? 'left' : 'right';
-      // 눈금 칸 바탕(가장자리에 붙어 열 위에 얹혀도 읽히게). 눕히면 비스듬한 띠가 무거워 보여 옅게
-      pp.rect(axL, 0, axisW(), H, colors.sky, geo.th > 0.02 ? 0.5 : 0.86);
-
+    /** 연도 눈금 자리 — [{ y, yr, step }]. 연도 축과 표 테마의 행 격자가 함께 쓴다 */
+    function axisTicks(yTop, yBot) {
       // 눌린 축이라 1년의 길이가 자리마다 다르다 — 눈금 간격은 그 자리의 실제 px 로 고른다(56px 이상).
       // 큰 간격(1만 년)부터 작은 간격 순으로, 이미 놓인 눈금과 48px 이상 떨어지는 자리에만 놓는다.
       // 그래서 드문 구간에는 성긴 눈금이, 빽빽한 구간에는 촘촘한 눈금이 한 화면에 나란히 나온다
@@ -957,6 +960,37 @@
           placed.push({ y: y, yr: yr, step: step });
         }
       }
+      return placed;
+    }
+
+    /** 표 테마의 행 격자 — 연도 눈금마다 한 줄, 그 사이를 약 24px 칸으로 나눠 옅은 줄 */
+    function drawRowGrid(ticks) {
+      var ys = ticks.map(function (t) { return t.y; }).sort(function (a, b) { return a - b; });
+      ys.forEach(function (y, i) {
+        pp.line(0, y, W, y, colors.grid, 1, 1);
+        var next = ys[i + 1];
+        if (next == null) return;
+        var n = Math.round((next - y) / 24);
+        for (var k = 1; k < n; k += 1) pp.line(0, y + (next - y) * k / n, W, y + (next - y) * k / n, colors.grid, 0.55, 1);
+      });
+    }
+
+    /** axL = 연도 축 칸의 왼쪽(화면 x). 눈금·글자는 칸 오른쪽 선(ax)에 붙는다 */
+    function drawAxis(axL, placed) {
+      var flip = axisFlip();
+      var ax = axisLine();
+      var dir = flip ? -1 : 1;                 // 눈금이 그림 쪽으로 뻗는 방향의 반대
+      var tx = flip ? axL + 12 : ax - 12;      // 연도 글자 자리
+      var align = flip ? 'left' : 'right';
+      // 눈금 칸 바탕(가장자리에 붙어 열 위에 얹혀도 읽히게). 눕히면 비스듬한 띠가 무거워 보여 옅게.
+      // 표 테마는 행 번호 칸처럼 회색 바탕을 꽉 채운다
+      if (colors.sheet) {
+        pp.rect(axL, 0, axisW(), H, colors.head, geo.th > 0.02 ? 0.7 : 1);
+        pp.line(axL, 0, axL, H, colors.grid, 1, 1);
+      } else {
+        pp.rect(axL, 0, axisW(), H, colors.sky, geo.th > 0.02 ? 0.5 : 0.86);
+      }
+
       placed.forEach(function (tk) {
         var y = tk.y;
         var yr = tk.yr;
@@ -992,8 +1026,9 @@
       var f = proj(W / 2, py).f;
       var left = proj(0, py).x;
       var right = proj(W, py).x;
-      ctx.fillStyle = colors.sky;
-      ctx.globalAlpha = 0.9;
+      var sheet = colors.sheet;
+      ctx.fillStyle = sheet ? colors.head : colors.sky;
+      ctx.globalAlpha = sheet ? 1 : 0.9;
       ctx.fillRect(0, 0, W, HEAD_H);
       ctx.globalAlpha = 1;
       ctx.save();
@@ -1003,21 +1038,46 @@
         var x = W / 2 + (xOfCol(i) - W / 2) * f;
         var c = colW(i) * f;
         if (x > W || x + c < 0) continue;
-        ctx.fillStyle = colors.foam;
-        roundRect(x + 3, 4, c - 6, HEAD_H - 8, 10);
-        ctx.fill();
-        ctx.fillStyle = col.ds.color;
-        ctx.beginPath(); ctx.arc(x + 14, HEAD_H / 2, 4.5, 0, 6.2832); ctx.fill();
-        if (c > 64) {
-          ctx.font = '700 12px ' + colors.sans;
-          ctx.fillStyle = colors.ink;
-          ctx.fillText(fitText(col.ds.label, c - 34), x + 24, HEAD_H / 2 + 4);
+        if (sheet) {
+          // 표 테마 — 스프레드시트의 열 머리칸: 칸 경계선, 왼쪽에 열 문자(A, B, …), 그다음 색 점과 이름
+          ctx.fillStyle = colors.grid;
+          ctx.fillRect(Math.round(x + c) - 0.5, 0, 1, HEAD_H);
+          var letter = colLetter(i);
+          ctx.font = '12px ' + colors.sans;
+          ctx.fillStyle = colors.ink2;
+          var lw = c > 40 ? ctx.measureText(letter).width + 8 : 0;
+          if (lw) ctx.fillText(letter, x + 7, HEAD_H / 2 + 4);
+          ctx.fillStyle = col.ds.color;
+          ctx.beginPath(); ctx.arc(x + 10 + lw, HEAD_H / 2, 4, 0, 6.2832); ctx.fill();
+          if (c > 64) {
+            ctx.font = '600 12px ' + colors.sans;
+            ctx.fillStyle = colors.ink;
+            ctx.fillText(fitText(col.ds.label, c - 30 - lw), x + 19 + lw, HEAD_H / 2 + 4);
+          }
+        } else {
+          ctx.fillStyle = colors.foam;
+          roundRect(x + 3, 4, c - 6, HEAD_H - 8, 10);
+          ctx.fill();
+          ctx.fillStyle = col.ds.color;
+          ctx.beginPath(); ctx.arc(x + 14, HEAD_H / 2, 4.5, 0, 6.2832); ctx.fill();
+          if (c > 64) {
+            ctx.font = '700 12px ' + colors.sans;
+            ctx.fillStyle = colors.ink;
+            ctx.fillText(fitText(col.ds.label, c - 34), x + 24, HEAD_H / 2 + 4);
+          }
         }
         hits.push({ x: x, y: 0, w: c, h: HEAD_H, head: i, scr: true });
       }
       ctx.restore();
-      ctx.strokeStyle = colors.line;
+      ctx.strokeStyle = sheet ? colors.grid : colors.line;
       ctx.beginPath(); ctx.moveTo(0, HEAD_H); ctx.lineTo(W, HEAD_H); ctx.stroke();
+    }
+
+    /** 0 → A, 25 → Z, 26 → AA — 표 테마의 열 머리 문자 */
+    function colLetter(i) {
+      var t = '';
+      for (i += 1; i > 0; i = Math.floor((i - 1) / 26)) t = String.fromCharCode(65 + (i - 1) % 26) + t;
+      return t;
     }
 
     // ------------------------------------------------- 자리 잡기(겹치지 않게)
@@ -1048,8 +1108,8 @@
 
     function tryPlace(grid, ex, ew, ev, y) {
       if (y < HEAD_H - 20) return true;   // 열 이름 줄 밑으로 들어간 것은 그리지 않고 묶음으로도 세지 않는다
-      // 카드 — 열이 충분히 넓을 때
-      if (ew >= 150) {
+      // 카드 — 열이 충분히 넓을 때(표 테마는 카드 없이 제목 칸만 — 1칸 1항목, 상세는 눌러서 팝업으로)
+      if (ew >= 150 && !colors.sheet) {
         var cardW = Math.min(ew, 260);
         var cardSpan = Math.ceil((cardW + 8) / UNIT);
         var c = findSlot(grid, cardW, y - 12, y - 12 + CARD_H, cardSpan);
@@ -1081,7 +1141,9 @@
 
     function measureLabel(ev) {
       if (labelWidth[ev.id]) return labelWidth[ev.id];
-      var w = Math.min(190, pp.measure(ev.title, font(13))) + (iconOf(ev) ? 34 : 30);   // drawLabel 의 왼쪽 여백과 같아야 글자가 잘리지 않는다
+      var w = colors.sheet
+        ? Math.min(190, pp.measure(ev.title, font(13))) + 16   // 표 칸: 왼쪽 색 띠 3 + 여백
+        : Math.min(190, pp.measure(ev.title, font(13))) + (iconOf(ev) ? 34 : 30);   // drawLabel 의 왼쪽 여백과 같아야 글자가 잘리지 않는다
       labelWidth[ev.id] = w;
       return w;
     }
@@ -1126,8 +1188,8 @@
 
 
     function drawCard(ev, x, y, w) {
-      pp.card(x, y, w, CARD_H, 14, colors.foam, 'rgba(58, 42, 36, .14)', 12, 4);
-      pp.strip(x, y, w, CARD_H, 14, 6, ev._color);
+      pp.card(x, y, w, CARD_H, R(14), colors.foam, 'rgba(58, 42, 36, .14)', 12, 4);
+      pp.strip(x, y, w, CARD_H, R(14), 6, ev._color);
       var years = ev.end_year !== ev.start_year ? yearText(ev.start_year) + '–' + yearText(ev.end_year) : yearText(ev.start_year);
       var fy = font(11);
       var ft = font(14, '700');
@@ -1140,7 +1202,18 @@
 
     function drawLabel(ev, x, y, w) {
       var f = font(13);
-      pp.rect(x, y, w, LABEL_H, colors.foam, 0.92, 12);
+      if (colors.sheet) {
+        // 표 칸 — 흰 칸에 격자색 테두리, 왼쪽에 카테고리 색 띠, 제목만
+        pp.rect(x, y, w, LABEL_H, colors.foam, 1);
+        pp.rect(x, y, w, 1, colors.grid, 1);
+        pp.rect(x, y + LABEL_H - 1, w, 1, colors.grid, 1);
+        pp.rect(x + w - 1, y, 1, LABEL_H, colors.grid, 1);
+        pp.rect(x, y, 3, LABEL_H, ev._color, 1);
+        pp.text(pfit(ev.title, w - 14, f), x + 8, y + LABEL_H / 2 + 4.5, f, colors.ink);
+        hits.push({ x: x, y: y, w: w, h: LABEL_H, entry: ev });
+        return;
+      }
+      pp.rect(x, y, w, LABEL_H, colors.foam, 0.92, R(12));
       var ic = iconOf(ev);
       if (ic) pp.icon(ic, x + 7, y + (LABEL_H - ICON) / 2, ICON, ev._color);
       else pp.circle(x + 12, y + LABEL_H / 2, 4.5, ev._color);
@@ -1149,6 +1222,11 @@
     }
 
     function drawDot(ev, x, y) {
+      if (colors.sheet) {   // 표 테마는 점 대신 작은 색 칸
+        pp.rect(x - 5, y - 5, 10, 10, ev._color, 0.9);
+        hits.push({ x: x - 9, y: y - 9, w: 18, h: 18, entry: ev });
+        return;
+      }
       pp.circle(x, y, DOT / 2 - 1 + 0.75, colors.foam);
       pp.circle(x, y, DOT / 2 - 1 - 0.75, ev._color);
       hits.push({ x: x - 9, y: y - 9, w: 18, h: 18, entry: ev });
@@ -1230,7 +1308,7 @@
         if (r.rule) { pp.line(x, ry, x + w, ry, colors.line, alpha, 1, [3, 4]); return; }
         if (r.pill) {
           var fp = font(13, '700');
-          pp.rect(x, ry, w, r.h, colors.sky, alpha, r.h / 2);
+          pp.rect(x, ry, w, r.h, colors.sky, alpha, R(r.h / 2));
           pp.text(pfit(r.pill.label + ' →', w - 24, fp), x + 14, ry + 20, fp, colors.ink, alpha);
           if (alpha > 0.5) hits.push({ x: x, y: ry, w: w, h: r.h, act: r.pill.run });
           return;
@@ -1281,8 +1359,8 @@
       var body = bodyRows(ev, focus.links, w - 32);
       var h = CARD_H + (body.h + 14) * G;
       outline(x, y, w, h);
-      pp.card(x, y, w, h, 14, colors.foam, 'rgba(58, 42, 36, .16)', 14, 4);
-      pp.strip(x, y, w, h, 14, 6, ev._color);
+      pp.card(x, y, w, h, R(14), colors.foam, 'rgba(58, 42, 36, .16)', 14, 4);
+      pp.strip(x, y, w, h, R(14), 6, ev._color);
       hits.push({ x: x, y: y, w: w, h: h, entry: ev });
       var years = ev.era_note || (ev.end_year !== ev.start_year ? yearText(ev.start_year) + '–' + yearText(ev.end_year) : yearText(ev.start_year));
       var fy = font(11);
