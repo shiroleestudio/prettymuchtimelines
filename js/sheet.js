@@ -10,7 +10,8 @@
    고르기와 복사 — 표 프로그램처럼 네모 범위로
      · 마우스: 칸에서 끌면 범위, Shift+누르기로 넓히기, 열 문자·행 번호를 누르면 열·행 전체, 왼쪽 위 칸은 전체
      · 손가락: 칸을 꾹 누른 채(0.4초) 끌면 범위. 그냥 밀면 스크롤
-     · Ctrl/⌘+C 나 '복사' 단추 → 탭으로 나눈 글 + <table>(HTML). 엑셀·구글 시트에 붙이면 칸이 그대로
+     · Ctrl/⌘+C 나 '복사' 단추 → 탭으로 나눈 글 + <table>(HTML). 엑셀·구글 시트에 붙이면 칸이 그대로.
+       항목이 없는 행·열은 복사할 때 뺀다
      · 움직이지 않고 한 번 누른 항목 칸은 상세 팝업(app.js openEntry)
    ------------------------------------------------------------------ */
 (function (global) {
@@ -159,13 +160,33 @@
 
     function clear() { if (sel) select(null); anchor = null; }
 
-    /** 고른 범위의 값(복사용) { text, html }. 없으면 null */
+    /**
+     * 고른 범위의 값(복사용) { text, html }. 없으면 null.
+     * 항목이 하나도 없는 행·열은 뺀다 — 붙여 넣은 표에 빈 줄이 끼지 않게. 머리 줄(1행)과
+     * 연도 열(A)은 그 행·열에 항목이 남아 있으면 둔다.
+     */
     function selected() {
       if (!sel) return null;
       var s = norm(sel);
-      var out = [];
-      for (var r = s.r0; r <= s.r1; r += 1) out.push(values[r].slice(s.c0, s.c1 + 1));
-      return toClipboard(out);
+      var rows = [], cols = [];
+      var r, c;
+      for (c = s.c0; c <= s.c1; c += 1) {
+        var keepC = c === 0;
+        for (r = Math.max(1, s.r0); r <= s.r1 && !keepC; r += 1) if (items[r][c]) keepC = true;
+        if (keepC) cols.push(c);
+      }
+      for (r = s.r0; r <= s.r1; r += 1) {
+        var keepR = r === 0;
+        for (var k = 0; k < cols.length && !keepR; k += 1) if (items[r][cols[k]]) keepR = true;
+        if (keepR) rows.push(r);
+      }
+      var data = cols.some(function (cc) { return cc > 0; }) && rows.some(function (rr) { return rr > 0; });
+      if (!data) {   // 빈 칸만 골랐으면 고른 그대로(머리 줄이나 연도만 복사하려는 경우)
+        rows = []; cols = [];
+        for (r = s.r0; r <= s.r1; r += 1) rows.push(r);
+        for (c = s.c0; c <= s.c1; c += 1) cols.push(c);
+      }
+      return toClipboard(rows.map(function (rr) { return cols.map(function (cc) { return values[rr][cc]; }); }));
     }
 
     function cellAt(target) {
