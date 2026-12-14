@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07",
+ "generated": "2026-12-14",
  "sources": [
   {
    "name": "Wikidata",
@@ -248,7 +248,7 @@
     "qid": "Q181264",
     "ko": "미케네 문명",
     "en": "Mycenaean Greece",
-    "desc": null,
+    "desc": "청동기 시대 후기의 고대 그리스 문명",
     "types": [
      "문명",
      "문화",
@@ -1087,7 +1087,7 @@
     "qid": "Q133641",
     "ko": "대항해시대",
     "en": "Age of Discovery",
-    "desc": null,
+    "desc": "15세기 초부터 17세기까지 유럽의 전 세계 해양 탐험 시기",
     "types": [
      "시대",
      "age"
@@ -3919,7 +3919,7 @@
      "precision": 9
     },
     "end": {
-     "prop": "P582",
+     "prop": "P576",
      "year": 220,
      "precision": 9
     },
@@ -4119,7 +4119,7 @@
      "precision": 9
     },
     "end": {
-     "prop": "P582",
+     "prop": "P576",
      "year": 907,
      "precision": 9
     },
@@ -6073,7 +6073,8 @@
     "en": "Pythagoreanism",
     "desc": null,
     "types": [
-     "철학 사조"
+     "철학 사조",
+     "philosophers, historians and political scientists"
     ],
     "start": null,
     "end": null,
@@ -6292,7 +6293,7 @@
     "qid": "Q745799",
     "ko": "이슬람의 황금 시대",
     "en": "Islamic Golden Age",
-    "desc": null,
+    "desc": "8세기부터 13세기까지 이슬람의 문화적 전성기",
     "types": [
      "기간",
      "황금시대"
@@ -7754,7 +7755,8 @@
      "desc": "자식을 낳는 출산의 과정이나 행위",
      "types": [
       "biological process type",
-      "행사 유형"
+      "행사 유형",
+      "CIDOC-CRM Class"
      ],
      "start": null,
      "end": null,
@@ -8556,7 +8558,7 @@
       "group of awards"
      ],
      "start": {
-      "prop": "P580",
+      "prop": "P571",
       "year": 1994,
       "precision": 9
      },
@@ -10216,7 +10218,7 @@
     "qid": "Q215262",
     "ko": "베다 시대",
     "en": "Vedic period",
-    "desc": null,
+    "desc": "베다가 성립된 고대 인도의 역사 시기",
     "types": [
      "문명",
      "시대"
@@ -10443,7 +10445,7 @@
     "qid": "Q8589",
     "ko": "아소카",
     "en": "Ashoka",
-    "desc": null,
+    "desc": "고대 인도 마우리아 제국의 황제",
     "types": [
      "사람"
     ],
@@ -11272,7 +11274,7 @@
     "qid": "Q3750514",
     "ko": "소피스트",
     "en": "sophist",
-    "desc": null,
+    "desc": "기원전 5세기 고대 그리스의 철학 및 수사학 교사",
     "types": [
      "없어진 직업"
     ],
@@ -11598,7 +11600,8 @@
     "en": "renaissance humanism",
     "desc": "신 중심적 사고보다 인간중심적 사고에 강조를 두는 학자",
     "types": [
-     "문화 운동"
+     "문화 운동",
+     "시대"
     ],
     "start": {
      "prop": "P580",
@@ -12597,7 +12600,7 @@
     "qid": "Q8272",
     "ko": "길가메시 서사시",
     "en": "Epic of Gilgamesh",
-    "desc": null,
+    "desc": "고대 메소포타미아의 서사시",
     "types": [
      "문학 작품"
     ],
@@ -13470,9 +13473,9 @@
      "term": "형성"
     },
     {
-     "qid": "Q17990755",
-     "ko": "형성자",
-     "en": "phono-semantic compound character",
+     "qid": "Q4551818",
+     "ko": "형성상수",
+     "en": "Stability constants of complexes",
      "desc": null,
      "types": [],
      "start": null,
@@ -15990,9 +15993,11 @@
     {
      "qid": "Q95074",
      "ko": "허구의 캐릭터",
-     "en": "character",
+     "en": "fictional character",
      "desc": "작품에 등장하는 가공의 캐릭터",
-     "types": [],
+     "types": [
+      "literary element"
+     ],
      "start": null,
      "end": null,
      "term": "등장"
